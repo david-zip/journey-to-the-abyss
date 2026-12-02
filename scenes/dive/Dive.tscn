@@ -1,0 +1,40 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/dive/dive.gd" id="1_dive"]
+[ext_resource type="PackedScene" path="res://scenes/sub/Submarine.tscn" id="2_sub"]
+[ext_resource type="PackedScene" path="res://scenes/trench/Trench.tscn" id="3_trench"]
+[ext_resource type="PackedScene" path="res://scenes/wreck/Wreck.tscn" id="4_wreck"]
+
+[sub_resource type="Environment" id="Environment_water"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.038, 0.081, 0.114, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.53, 0.63, 0.66, 1)
+ambient_light_energy = 0.24
+reflected_light_source = 2
+fog_enabled = true
+fog_light_color = Color(0.038, 0.081, 0.114, 1)
+fog_density = 0.012
+
+[node name="Dive" type="Node3D"]
+script = ExtResource("1_dive")
+
+[node name="WaterEnvironment" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = SubResource("Environment_water")
+
+[node name="ExteriorFill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-51, -32, 0)
+light_color = Color(0.52, 0.71, 0.80, 1)
+light_energy = 0.92
+light_cull_mask = 1
+
+[node name="Trench" parent="." instance=ExtResource("3_trench")]
+unique_name_in_owner = true
+
+[node name="Wreck" parent="." instance=ExtResource("4_wreck")]
+position = Vector3(-60, -496, 0)
+
+[node name="Submarine" parent="." instance=ExtResource("2_sub")]
+unique_name_in_owner = true
