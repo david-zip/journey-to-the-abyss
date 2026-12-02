@@ -7,7 +7,7 @@ signal probed(normal: Vector3)
 enum State { LISTENING, INVESTIGATING, SHADOWING, PROBING, SEARCHING }
 
 var state := State.LISTENING
-var patrol_center := Vector3(-128, -514, -126)
+@onready var patrol_center := global_position
 var clock := 0.0
 var confidence := 0.0
 var remembered := Vector3.ZERO
@@ -156,7 +156,10 @@ func _goal() -> Vector3:
 			var elapsed := clock - _search_started
 			return _projected() + Vector3(cos(elapsed * 0.25) * 11, sin(elapsed * 0.4) * 3, sin(elapsed * 0.25) * 11)
 		_:
-			return _projected()
+			var approach := _projected()
+			# Listen from the shelf while high contacts are still far overhead.
+			approach.y = minf(approach.y, patrol_center.y + 16.0)
+			return approach
 
 
 func _projected() -> Vector3:

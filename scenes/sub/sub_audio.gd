@@ -37,11 +37,14 @@ func step(effort: float, online: bool, oxygen_ratio: float) -> void:
 		_breath.pitch_scale = lerpf(1.35, 0.96, oxygen_ratio)
 
 
-func contact(kind: StringName, _speed: float, _normal: Vector3) -> void:
+func contact(kind: StringName, speed: float, _normal: Vector3) -> void:
 	if _hull == null:
 		return
 	_hull.stream = _clips[kind]
-	_hull.volume_db = -12 if kind == &"impact" else -18
+	match kind:
+		&"impact": _hull.volume_db = lerpf(-15, -8, smoothstep(1.35, 6.0, speed))
+		&"scrape": _hull.volume_db = lerpf(-26, -18, smoothstep(0.25, 2.5, speed))
+		_: _hull.volume_db = -18
 	_hull.play()
 
 

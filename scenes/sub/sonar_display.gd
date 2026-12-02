@@ -2,6 +2,7 @@ class_name SonarDisplay
 extends Control
 
 const INK := Color(0.56, 0.91, 0.53)
+const CONTACT := Color(0.96, 0.88, 0.5)
 const DIM := Color(0.18, 0.39, 0.24)
 var sonar: PrototypeSonar
 var vessel_online := true
@@ -43,6 +44,8 @@ func _draw() -> void:
 		var age: float = sonar.clock - echo.time
 		var fade := 1.0 - clampf(age / PrototypeSonar.PERSISTENCE, 0, 1)
 		var point: Vector2 = center + Vector2(sin(echo.bearing), -cos(echo.bearing)) * (echo.range / limit) * radius
+		if echo.contact:
+			continue
 		draw_circle(point, 2.0, Color(INK, fade), true, -1, true)
 		var has_nearby_label := false
 		for label in marked:
@@ -52,3 +55,16 @@ func _draw() -> void:
 		if not has_nearby_label:
 			marked.append(point)
 			draw_string(font, point + Vector2(4, -2), "%+.0f" % echo.depth, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(INK, fade * 0.85))
+
+	for echo in sonar.echoes:
+		if not echo.contact:
+			continue
+		var age: float = sonar.clock - echo.time
+		var ink := Color(CONTACT, 1.0 - clampf(age / PrototypeSonar.PERSISTENCE, 0, 1))
+		var point: Vector2 = center + Vector2(sin(echo.bearing), -cos(echo.bearing)) * (echo.range / limit) * radius
+		draw_polyline(PackedVector2Array([
+			point + Vector2.UP * 6, point + Vector2.RIGHT * 6, point + Vector2.DOWN * 6,
+			point + Vector2.LEFT * 6, point + Vector2.UP * 6,
+		]), ink, 1.6, true)
+		draw_string(font, point + Vector2(8, -6), "%+.0f" % echo.depth,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ink)

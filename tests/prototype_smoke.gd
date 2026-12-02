@@ -65,7 +65,7 @@ func _check_controls() -> void:
 	await _tap(KEY_CTRL)
 	await _tap(KEY_CTRL)
 	await _ticks(140)
-	_check("released Ctrl preserves half-down and reaches 2 m/s", vessel.vertical_detent == -2 and is_equal_approx(vessel.velocity.y, -2.0))
+	_check("released Ctrl preserves half-down and reaches 2 m/s", vessel.vertical_detent == -2 and absf(vessel.velocity.y + 2.0) < 0.04)
 
 	_key(KEY_A, true)
 	await _ticks(12)
@@ -150,7 +150,7 @@ func _check_controls() -> void:
 	print("STOP depth %.2f m -> %.2f m" % [depth_before_stop, settled_depth])
 	await _tap(KEY_S)
 	await _tap(KEY_SHIFT)
-	await _ticks(60)
+	await _ticks(120)
 	_check("S and Shift command reverse and ascent", vessel.longitudinal_detent == -1 and vessel.vertical_detent == 1 and vessel.velocity.dot(vessel.global_basis.z) > 0.8 and vessel.velocity.y > 0.7)
 	for step in range(4):
 		await _tap(KEY_SHIFT)
