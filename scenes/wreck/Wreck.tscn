@@ -1,95 +1,1203 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=108 format=3]
 
-[sub_resource type="StandardMaterial3D" id="Material_hull"]
-albedo_color = Color(0.11, 0.17, 0.175, 1)
-metallic = 0.35
+[sub_resource type="StandardMaterial3D" id="Mat_hull"]
+albedo_color = Color(0.2, 0.27, 0.27, 1)
+metallic = 0.3
 roughness = 0.78
 
-[sub_resource type="StandardMaterial3D" id="Material_damage"]
-albedo_color = Color(0.23, 0.17, 0.135, 1)
-metallic = 0.21
-roughness = 0.91
+[sub_resource type="StandardMaterial3D" id="Mat_rib"]
+albedo_color = Color(0.33, 0.23, 0.15, 1)
+metallic = 0.2
+roughness = 0.85
 
-[sub_resource type="CylinderMesh" id="Mesh_center"]
-material = SubResource("Material_hull")
-top_radius = 4.35
-bottom_radius = 4.7
-height = 35.0
+[sub_resource type="StandardMaterial3D" id="Mat_torn"]
+albedo_color = Color(0.44, 0.24, 0.13, 1)
+metallic = 0.2
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_void"]
+albedo_color = Color(0.025, 0.03, 0.03, 1)
+metallic = 0
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_rock"]
+albedo_color = Color(0.17, 0.21, 0.2, 1)
+metallic = 0
+roughness = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_plate"]
+albedo_color = Color(0.76, 0.73, 0.58, 1)
+metallic = 0.1
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_mark"]
+albedo_color = Color(0.8, 0.34, 0.1, 1)
+metallic = 0.1
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Cyl_7"]
+material = SubResource("Mat_hull")
+top_radius = 4.5
+bottom_radius = 4.5
+height = 26
 radial_segments = 16
+rings = 1
 
-[sub_resource type="CylinderMesh" id="Mesh_stern"]
-material = SubResource("Material_hull")
+[sub_resource type="ConvexPolygonShape3D" id="Hull_7"]
+points = PackedVector3Array(0, -13, 4.5, 1.7221, -13, 4.1575, 3.182, -13, 3.182, 4.1575, -13, 1.7221, 4.5, -13, 0, 4.1575, -13, -1.7221, 3.182, -13, -3.182, 1.7221, -13, -4.1575, 0, -13, -4.5, -1.7221, -13, -4.1575, -3.182, -13, -3.182, -4.1575, -13, -1.7221, -4.5, -13, 0, -4.1575, -13, 1.7221, -3.182, -13, 3.182, -1.7221, -13, 4.1575, 0, 13, 4.5, 1.7221, 13, 4.1575, 3.182, 13, 3.182, 4.1575, 13, 1.7221, 4.5, 13, 0, 4.1575, 13, -1.7221, 3.182, 13, -3.182, 1.7221, 13, -4.1575, 0, 13, -4.5, -1.7221, 13, -4.1575, -3.182, 13, -3.182, -4.1575, 13, -1.7221, -4.5, 13, 0, -4.1575, 13, 1.7221, -3.182, 13, 3.182, -1.7221, 13, 4.1575)
+
+[sub_resource type="CylinderMesh" id="Cyl_9"]
+material = SubResource("Mat_rib")
+top_radius = 4.68
+bottom_radius = 4.68
+height = 0.42
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_9"]
+points = PackedVector3Array(0, -0.21, 4.68, 1.791, -0.21, 4.3238, 3.3093, -0.21, 3.3093, 4.3238, -0.21, 1.791, 4.68, -0.21, 0, 4.3238, -0.21, -1.791, 3.3093, -0.21, -3.3093, 1.791, -0.21, -4.3238, 0, -0.21, -4.68, -1.791, -0.21, -4.3238, -3.3093, -0.21, -3.3093, -4.3238, -0.21, -1.791, -4.68, -0.21, 0, -4.3238, -0.21, 1.791, -3.3093, -0.21, 3.3093, -1.791, -0.21, 4.3238, 0, 0.21, 4.68, 1.791, 0.21, 4.3238, 3.3093, 0.21, 3.3093, 4.3238, 0.21, 1.791, 4.68, 0.21, 0, 4.3238, 0.21, -1.791, 3.3093, 0.21, -3.3093, 1.791, 0.21, -4.3238, 0, 0.21, -4.68, -1.791, 0.21, -4.3238, -3.3093, 0.21, -3.3093, -4.3238, 0.21, -1.791, -4.68, 0.21, 0, -4.3238, 0.21, 1.791, -3.3093, 0.21, 3.3093, -1.791, 0.21, 4.3238)
+
+[sub_resource type="BoxMesh" id="Box_11"]
+material = SubResource("Mat_rib")
+size = Vector3(22, 0.5, 2.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_11"]
+size = Vector3(22, 0.5, 2.6)
+
+[sub_resource type="CylinderMesh" id="Cyl_13"]
+material = SubResource("Mat_void")
+top_radius = 3.8
+bottom_radius = 3.8
+height = 0.1
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box_14"]
+material = SubResource("Mat_torn")
+size = Vector3(0.9, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_14"]
+size = Vector3(0.9, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_16"]
+material = SubResource("Mat_torn")
+size = Vector3(1.2, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_16"]
+size = Vector3(1.2, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_18"]
+material = SubResource("Mat_torn")
+size = Vector3(0.7, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_18"]
+size = Vector3(0.7, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_20"]
+material = SubResource("Mat_torn")
+size = Vector3(1, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_20"]
+size = Vector3(1, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_22"]
+material = SubResource("Mat_torn")
+size = Vector3(1.4, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_22"]
+size = Vector3(1.4, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_24"]
+material = SubResource("Mat_torn")
+size = Vector3(0.8, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_24"]
+size = Vector3(0.8, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_26"]
+material = SubResource("Mat_torn")
+size = Vector3(1.3, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_26"]
+size = Vector3(1.3, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_28"]
+material = SubResource("Mat_hull")
+size = Vector3(7, 9.8, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_28"]
+size = Vector3(7, 9.8, 3)
+
+[sub_resource type="CylinderMesh" id="Cyl_30"]
+material = SubResource("Mat_hull")
+top_radius = 1.5
+bottom_radius = 1.5
+height = 9.8
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_30"]
+points = PackedVector3Array(0, -4.9, 1.5, 0.574, -4.9, 1.3858, 1.0607, -4.9, 1.0607, 1.3858, -4.9, 0.574, 1.5, -4.9, 0, 1.3858, -4.9, -0.574, 1.0607, -4.9, -1.0607, 0.574, -4.9, -1.3858, 0, -4.9, -1.5, -0.574, -4.9, -1.3858, -1.0607, -4.9, -1.0607, -1.3858, -4.9, -0.574, -1.5, -4.9, 0, -1.3858, -4.9, 0.574, -1.0607, -4.9, 1.0607, -0.574, -4.9, 1.3858, 0, 4.9, 1.5, 0.574, 4.9, 1.3858, 1.0607, 4.9, 1.0607, 1.3858, 4.9, 0.574, 1.5, 4.9, 0, 1.3858, 4.9, -0.574, 1.0607, 4.9, -1.0607, 0.574, 4.9, -1.3858, 0, 4.9, -1.5, -0.574, 4.9, -1.3858, -1.0607, 4.9, -1.0607, -1.3858, 4.9, -0.574, -1.5, 4.9, 0, -1.3858, 4.9, 0.574, -1.0607, 4.9, 1.0607, -0.574, 4.9, 1.3858)
+
+[sub_resource type="BoxMesh" id="Box_32"]
+material = SubResource("Mat_rib")
+size = Vector3(7.4, 0.4, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_32"]
+size = Vector3(7.4, 0.4, 3.2)
+
+[sub_resource type="BoxMesh" id="Box_34"]
+material = SubResource("Mat_rib")
+size = Vector3(2.8, 0.35, 9.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_34"]
+size = Vector3(2.8, 0.35, 9.4)
+
+[sub_resource type="CylinderMesh" id="Cyl_36"]
+material = SubResource("Mat_rib")
+top_radius = 0.14
+bottom_radius = 0.18
+height = 3.8
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_36"]
+points = PackedVector3Array(0, -1.9, 0.18, 0.1273, -1.9, 0.1273, 0.18, -1.9, 0, 0.1273, -1.9, -0.1273, 0, -1.9, -0.18, -0.1273, -1.9, -0.1273, -0.18, -1.9, 0, -0.1273, -1.9, 0.1273, 0, 1.9, 0.14, 0.099, 1.9, 0.099, 0.14, 1.9, 0, 0.099, 1.9, -0.099, 0, 1.9, -0.14, -0.099, 1.9, -0.099, -0.14, 1.9, 0, -0.099, 1.9, 0.099)
+
+[sub_resource type="CylinderMesh" id="Cyl_38"]
+material = SubResource("Mat_rib")
+top_radius = 0.34
+bottom_radius = 0.34
+height = 2.4
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_38"]
+points = PackedVector3Array(0, -1.2, 0.34, 0.2404, -1.2, 0.2404, 0.34, -1.2, 0, 0.2404, -1.2, -0.2404, 0, -1.2, -0.34, -0.2404, -1.2, -0.2404, -0.34, -1.2, 0, -0.2404, -1.2, 0.2404, 0, 1.2, 0.34, 0.2404, 1.2, 0.2404, 0.34, 1.2, 0, 0.2404, 1.2, -0.2404, 0, 1.2, -0.34, -0.2404, 1.2, -0.2404, -0.34, 1.2, 0, -0.2404, 1.2, 0.2404)
+
+[sub_resource type="BoxMesh" id="Box_40"]
+material = SubResource("Mat_plate")
+size = Vector3(2, 1.3, 0.08)
+
+[sub_resource type="BoxMesh" id="Box_41"]
+material = SubResource("Mat_mark")
+size = Vector3(2.2, 0.16, 0.12)
+
+[sub_resource type="BoxMesh" id="Box_42"]
+material = SubResource("Mat_void")
+size = Vector3(0.14, 1.28, 0.12)
+
+[sub_resource type="BoxShape3D" id="PlateShape"]
+size = Vector3(2.2, 1.6, 0.12)
+
+[sub_resource type="CylinderMesh" id="Cyl_44"]
+material = SubResource("Mat_hull")
+top_radius = 4.4
+bottom_radius = 1
+height = 12.5
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_44"]
+points = PackedVector3Array(0, -6.25, 1, 0.3827, -6.25, 0.9239, 0.7071, -6.25, 0.7071, 0.9239, -6.25, 0.3827, 1, -6.25, 0, 0.9239, -6.25, -0.3827, 0.7071, -6.25, -0.7071, 0.3827, -6.25, -0.9239, 0, -6.25, -1, -0.3827, -6.25, -0.9239, -0.7071, -6.25, -0.7071, -0.9239, -6.25, -0.3827, -1, -6.25, 0, -0.9239, -6.25, 0.3827, -0.7071, -6.25, 0.7071, -0.3827, -6.25, 0.9239, 0, 6.25, 4.4, 1.6838, 6.25, 4.0651, 3.1113, 6.25, 3.1113, 4.0651, 6.25, 1.6838, 4.4, 6.25, 0, 4.0651, 6.25, -1.6838, 3.1113, 6.25, -3.1113, 1.6838, 6.25, -4.0651, 0, 6.25, -4.4, -1.6838, 6.25, -4.0651, -3.1113, 6.25, -3.1113, -4.0651, 6.25, -1.6838, -4.4, 6.25, 0, -4.0651, 6.25, 1.6838, -3.1113, 6.25, 3.1113, -1.6838, 6.25, 4.0651)
+
+[sub_resource type="CylinderMesh" id="Cyl_46"]
+material = SubResource("Mat_rib")
+top_radius = 4.5
+bottom_radius = 4.35
+height = 0.42
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_46"]
+points = PackedVector3Array(0, -0.21, 4.35, 1.6647, -0.21, 4.0189, 3.0759, -0.21, 3.0759, 4.0189, -0.21, 1.6647, 4.35, -0.21, 0, 4.0189, -0.21, -1.6647, 3.0759, -0.21, -3.0759, 1.6647, -0.21, -4.0189, 0, -0.21, -4.35, -1.6647, -0.21, -4.0189, -3.0759, -0.21, -3.0759, -4.0189, -0.21, -1.6647, -4.35, -0.21, 0, -4.0189, -0.21, 1.6647, -3.0759, -0.21, 3.0759, -1.6647, -0.21, 4.0189, 0, 0.21, 4.5, 1.7221, 0.21, 4.1575, 3.182, 0.21, 3.182, 4.1575, 0.21, 1.7221, 4.5, 0.21, 0, 4.1575, 0.21, -1.7221, 3.182, 0.21, -3.182, 1.7221, 0.21, -4.1575, 0, 0.21, -4.5, -1.7221, 0.21, -4.1575, -3.182, 0.21, -3.182, -4.1575, 0.21, -1.7221, -4.5, 0.21, 0, -4.1575, 0.21, 1.7221, -3.182, 0.21, 3.182, -1.7221, 0.21, 4.1575)
+
+[sub_resource type="CylinderMesh" id="Cyl_48"]
+material = SubResource("Mat_rib")
+top_radius = 3.15
+bottom_radius = 3
+height = 0.42
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_48"]
+points = PackedVector3Array(0, -0.21, 3, 1.1481, -0.21, 2.7716, 2.1213, -0.21, 2.1213, 2.7716, -0.21, 1.1481, 3, -0.21, 0, 2.7716, -0.21, -1.1481, 2.1213, -0.21, -2.1213, 1.1481, -0.21, -2.7716, 0, -0.21, -3, -1.1481, -0.21, -2.7716, -2.1213, -0.21, -2.1213, -2.7716, -0.21, -1.1481, -3, -0.21, 0, -2.7716, -0.21, 1.1481, -2.1213, -0.21, 2.1213, -1.1481, -0.21, 2.7716, 0, 0.21, 3.15, 1.2055, 0.21, 2.9102, 2.2274, 0.21, 2.2274, 2.9102, 0.21, 1.2055, 3.15, 0.21, 0, 2.9102, 0.21, -1.2055, 2.2274, 0.21, -2.2274, 1.2055, 0.21, -2.9102, 0, 0.21, -3.15, -1.2055, 0.21, -2.9102, -2.2274, 0.21, -2.2274, -2.9102, 0.21, -1.2055, -3.15, 0.21, 0, -2.9102, 0.21, 1.2055, -2.2274, 0.21, 2.2274, -1.2055, 0.21, 2.9102)
+
+[sub_resource type="CylinderMesh" id="Cyl_50"]
+material = SubResource("Mat_void")
+top_radius = 3.7
+bottom_radius = 3.7
+height = 0.1
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="Box_51"]
+material = SubResource("Mat_torn")
+size = Vector3(1.1, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_51"]
+size = Vector3(1.1, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_53"]
+material = SubResource("Mat_torn")
+size = Vector3(0.6, 0.28, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_53"]
+size = Vector3(0.6, 0.28, 1.5)
+
+[sub_resource type="BoxMesh" id="Box_55"]
+material = SubResource("Mat_rib")
+size = Vector3(3.4, 0.4, 11)
+
+[sub_resource type="BoxShape3D" id="BoxShape_55"]
+size = Vector3(3.4, 0.4, 11)
+
+[sub_resource type="BoxMesh" id="Box_57"]
+material = SubResource("Mat_rib")
+size = Vector3(3, 9, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_57"]
+size = Vector3(3, 9, 0.4)
+
+[sub_resource type="CylinderMesh" id="Cyl_59"]
+material = SubResource("Mat_torn")
+top_radius = 0.9
+bottom_radius = 0.4
+height = 1.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_59"]
+points = PackedVector3Array(0, -0.6, 0.4, 0.2828, -0.6, 0.2828, 0.4, -0.6, 0, 0.2828, -0.6, -0.2828, 0, -0.6, -0.4, -0.2828, -0.6, -0.2828, -0.4, -0.6, 0, -0.2828, -0.6, 0.2828, 0, 0.6, 0.9, 0.6364, 0.6, 0.6364, 0.9, 0.6, 0, 0.6364, 0.6, -0.6364, 0, 0.6, -0.9, -0.6364, 0.6, -0.6364, -0.9, 0.6, 0, -0.6364, 0.6, 0.6364)
+
+[sub_resource type="BoxMesh" id="Box_61"]
+material = SubResource("Mat_torn")
+size = Vector3(0.22, 2.4, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape_61"]
+size = Vector3(0.22, 2.4, 0.7)
+
+[sub_resource type="CylinderMesh" id="Cyl_63"]
+material = SubResource("Mat_hull")
+top_radius = 2.4
+bottom_radius = 4.4
+height = 8
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_63"]
+points = PackedVector3Array(0, -4, 4.4, 1.6838, -4, 4.0651, 3.1113, -4, 3.1113, 4.0651, -4, 1.6838, 4.4, -4, 0, 4.0651, -4, -1.6838, 3.1113, -4, -3.1113, 1.6838, -4, -4.0651, 0, -4, -4.4, -1.6838, -4, -4.0651, -3.1113, -4, -3.1113, -4.0651, -4, -1.6838, -4.4, -4, 0, -4.0651, -4, 1.6838, -3.1113, -4, 3.1113, -1.6838, -4, 4.0651, 0, 4, 2.4, 0.9184, 4, 2.2173, 1.6971, 4, 1.6971, 2.2173, 4, 0.9184, 2.4, 4, 0, 2.2173, 4, -0.9184, 1.6971, 4, -1.6971, 0.9184, 4, -2.2173, 0, 4, -2.4, -0.9184, 4, -2.2173, -1.6971, 4, -1.6971, -2.2173, 4, -0.9184, -2.4, 4, 0, -2.2173, 4, 0.9184, -1.6971, 4, 1.6971, -0.9184, 4, 2.2173)
+
+[sub_resource type="CylinderMesh" id="Cyl_65"]
+material = SubResource("Mat_hull")
+top_radius = 0.6
+bottom_radius = 2.4
+height = 1.8
+radial_segments = 16
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_65"]
+points = PackedVector3Array(0, -0.9, 2.4, 0.9184, -0.9, 2.2173, 1.6971, -0.9, 1.6971, 2.2173, -0.9, 0.9184, 2.4, -0.9, 0, 2.2173, -0.9, -0.9184, 1.6971, -0.9, -1.6971, 0.9184, -0.9, -2.2173, 0, -0.9, -2.4, -0.9184, -0.9, -2.2173, -1.6971, -0.9, -1.6971, -2.2173, -0.9, -0.9184, -2.4, -0.9, 0, -2.2173, -0.9, 0.9184, -1.6971, -0.9, 1.6971, -0.9184, -0.9, 2.2173, 0, 0.9, 0.6, 0.2296, 0.9, 0.5543, 0.4243, 0.9, 0.4243, 0.5543, 0.9, 0.2296, 0.6, 0.9, 0, 0.5543, 0.9, -0.2296, 0.4243, 0.9, -0.4243, 0.2296, 0.9, -0.5543, 0, 0.9, -0.6, -0.2296, 0.9, -0.5543, -0.4243, 0.9, -0.4243, -0.5543, 0.9, -0.2296, -0.6, 0.9, 0, -0.5543, 0.9, 0.2296, -0.4243, 0.9, 0.4243, -0.2296, 0.9, 0.5543)
+
+[sub_resource type="CylinderMesh" id="Cyl_67"]
+material = SubResource("Mat_rib")
 top_radius = 4.35
-bottom_radius = 1.1
-height = 10.0
-radial_segments = 14
+bottom_radius = 4.5
+height = 0.42
+radial_segments = 16
+rings = 1
 
-[sub_resource type="CylinderMesh" id="Mesh_broken_end"]
-material = SubResource("Material_damage")
-top_radius = 4.7
-bottom_radius = 2.85
-height = 7.5
-radial_segments = 11
+[sub_resource type="ConvexPolygonShape3D" id="Hull_67"]
+points = PackedVector3Array(0, -0.21, 4.5, 1.7221, -0.21, 4.1575, 3.182, -0.21, 3.182, 4.1575, -0.21, 1.7221, 4.5, -0.21, 0, 4.1575, -0.21, -1.7221, 3.182, -0.21, -3.182, 1.7221, -0.21, -4.1575, 0, -0.21, -4.5, -1.7221, -0.21, -4.1575, -3.182, -0.21, -3.182, -4.1575, -0.21, -1.7221, -4.5, -0.21, 0, -4.1575, -0.21, 1.7221, -3.182, -0.21, 3.182, -1.7221, -0.21, 4.1575, 0, 0.21, 4.35, 1.6647, 0.21, 4.0189, 3.0759, 0.21, 3.0759, 4.0189, 0.21, 1.6647, 4.35, 0.21, 0, 4.0189, 0.21, -1.6647, 3.0759, 0.21, -3.0759, 1.6647, 0.21, -4.0189, 0, 0.21, -4.35, -1.6647, 0.21, -4.0189, -3.0759, 0.21, -3.0759, -4.0189, 0.21, -1.6647, -4.35, 0.21, 0, -4.0189, 0.21, 1.6647, -3.0759, 0.21, 3.0759, -1.6647, 0.21, 4.0189)
 
-[sub_resource type="BoxMesh" id="Mesh_sail"]
-material = SubResource("Material_hull")
-size = Vector3(7.6, 9.3, 3.3)
+[sub_resource type="CylinderMesh" id="Cyl_69"]
+material = SubResource("Mat_rib")
+top_radius = 3.25
+bottom_radius = 3.4
+height = 0.42
+radial_segments = 16
+rings = 1
 
-[sub_resource type="BoxMesh" id="Mesh_control_surface"]
-material = SubResource("Material_hull")
-size = Vector3(4.5, 0.66, 10.3)
+[sub_resource type="ConvexPolygonShape3D" id="Hull_69"]
+points = PackedVector3Array(0, -0.21, 3.4, 1.3011, -0.21, 3.1412, 2.4042, -0.21, 2.4042, 3.1412, -0.21, 1.3011, 3.4, -0.21, 0, 3.1412, -0.21, -1.3011, 2.4042, -0.21, -2.4042, 1.3011, -0.21, -3.1412, 0, -0.21, -3.4, -1.3011, -0.21, -3.1412, -2.4042, -0.21, -2.4042, -3.1412, -0.21, -1.3011, -3.4, -0.21, 0, -3.1412, -0.21, 1.3011, -2.4042, -0.21, 2.4042, -1.3011, -0.21, 3.1412, 0, 0.21, 3.25, 1.2437, 0.21, 3.0026, 2.2981, 0.21, 2.2981, 3.0026, 0.21, 1.2437, 3.25, 0.21, 0, 3.0026, 0.21, -1.2437, 2.2981, 0.21, -2.2981, 1.2437, 0.21, -3.0026, 0, 0.21, -3.25, -1.2437, 0.21, -3.0026, -2.2981, 0.21, -2.2981, -3.0026, 0.21, -1.2437, -3.25, 0.21, 0, -3.0026, 0.21, 1.2437, -2.2981, 0.21, 2.2981, -1.2437, 0.21, 3.0026)
 
-[sub_resource type="BoxMesh" id="Mesh_mast"]
-material = SubResource("Material_damage")
-size = Vector3(0.24, 3.6, 0.24)
+[sub_resource type="BoxMesh" id="Box_71"]
+material = SubResource("Mat_rib")
+size = Vector3(12, 0.45, 5)
 
-[sub_resource type="BoxShape3D" id="Shape_hull"]
-size = Vector3(51.5, 8.0, 8.4)
+[sub_resource type="BoxShape3D" id="BoxShape_71"]
+size = Vector3(12, 0.45, 5)
 
-[sub_resource type="BoxShape3D" id="Shape_sail"]
-size = Vector3(7.6, 9.3, 3.3)
+[sub_resource type="BoxMesh" id="Box_73"]
+material = SubResource("Mat_hull")
+size = Vector3(5.5, 0.35, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_73"]
+size = Vector3(5.5, 0.35, 4)
+
+[sub_resource type="CylinderMesh" id="Cyl_75"]
+material = SubResource("Mat_rib")
+top_radius = 0.22
+bottom_radius = 0.3
+height = 11
+radial_segments = 8
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_75"]
+points = PackedVector3Array(0, -5.5, 0.3, 0.2121, -5.5, 0.2121, 0.3, -5.5, 0, 0.2121, -5.5, -0.2121, 0, -5.5, -0.3, -0.2121, -5.5, -0.2121, -0.3, -5.5, 0, -0.2121, -5.5, 0.2121, 0, 5.5, 0.22, 0.1556, 5.5, 0.1556, 0.22, 5.5, 0, 0.1556, 5.5, -0.1556, 0, 5.5, -0.22, -0.1556, 5.5, -0.1556, -0.22, 5.5, 0, -0.1556, 5.5, 0.1556)
+
+[sub_resource type="BoxMesh" id="Box_77"]
+material = SubResource("Mat_torn")
+size = Vector3(2.4, 0.5, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_77"]
+size = Vector3(2.4, 0.5, 2.4)
+
+[sub_resource type="CylinderMesh" id="Cyl_79"]
+material = SubResource("Mat_rock")
+top_radius = 3.655
+bottom_radius = 6.2
+height = 11.56
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_79"]
+points = PackedVector3Array(0, -5.78, 6.2, 4.8474, -5.78, 3.8656, 6.0446, -5.78, -1.3796, 2.6901, -5.78, -5.586, -2.6901, -5.78, -5.586, -6.0446, -5.78, -1.3796, -4.8474, -5.78, 3.8656, 0, 5.78, 3.655, 2.8576, 5.78, 2.2789, 3.5634, 5.78, -0.8133, 1.5858, 5.78, -3.293, -1.5858, 5.78, -3.293, -3.5634, 5.78, -0.8133, -2.8576, 5.78, 2.2789)
+
+[sub_resource type="CylinderMesh" id="Cyl_81"]
+material = SubResource("Mat_rock")
+top_radius = 1.44
+bottom_radius = 4.3
+height = 7.82
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_81"]
+points = PackedVector3Array(0, -3.91, 4.3, 4.0895, -3.91, 1.3288, 2.5275, -3.91, -3.4788, -2.5275, -3.91, -3.4788, -4.0895, -3.91, 1.3288, 0, 3.91, 1.44, 1.3695, 3.91, 0.445, 0.8464, 3.91, -1.165, -0.8464, 3.91, -1.165, -1.3695, 3.91, 0.445)
+
+[sub_resource type="CylinderMesh" id="Cyl_83"]
+material = SubResource("Mat_rock")
+top_radius = 2.72
+bottom_radius = 4.6
+height = 6.12
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_83"]
+points = PackedVector3Array(0, -3.06, 4.6, 3.5964, -3.06, 2.8681, 4.4847, -3.06, -1.0236, 1.9959, -3.06, -4.1445, -1.9959, -3.06, -4.1445, -4.4847, -3.06, -1.0236, -3.5964, -3.06, 2.8681, 0, 3.06, 2.72, 2.1266, 3.06, 1.6959, 2.6518, 3.06, -0.6053, 1.1802, 3.06, -2.4506, -1.1802, 3.06, -2.4506, -2.6518, 3.06, -0.6053, -2.1266, 3.06, 1.6959)
+
+[sub_resource type="CylinderMesh" id="Cyl_85"]
+material = SubResource("Mat_rock")
+top_radius = 1.08
+bottom_radius = 3.2
+height = 4.14
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_85"]
+points = PackedVector3Array(0, -2.07, 3.2, 3.0434, -2.07, 0.9889, 1.8809, -2.07, -2.5889, -1.8809, -2.07, -2.5889, -3.0434, -2.07, 0.9889, 0, 2.07, 1.08, 1.0271, 2.07, 0.3337, 0.6348, 2.07, -0.8737, -0.6348, 2.07, -0.8737, -1.0271, 2.07, 0.3337)
+
+[sub_resource type="CylinderMesh" id="Cyl_87"]
+material = SubResource("Mat_rock")
+top_radius = 3.91
+bottom_radius = 6.6
+height = 11.56
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_87"]
+points = PackedVector3Array(0, -5.78, 6.6, 5.1601, -5.78, 4.115, 6.4345, -5.78, -1.4686, 2.8636, -5.78, -5.9464, -2.8636, -5.78, -5.9464, -6.4345, -5.78, -1.4686, -5.1601, -5.78, 4.115, 0, 5.78, 3.91, 3.057, 5.78, 2.4378, 3.812, 5.78, -0.8701, 1.6965, 5.78, -3.5228, -1.6965, 5.78, -3.5228, -3.812, 5.78, -0.8701, -3.057, 5.78, 2.4378)
+
+[sub_resource type="CylinderMesh" id="Cyl_89"]
+material = SubResource("Mat_rock")
+top_radius = 1.56
+bottom_radius = 4.6
+height = 7.82
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_89"]
+points = PackedVector3Array(0, -3.91, 4.6, 4.3749, -3.91, 1.4215, 2.7038, -3.91, -3.7215, -2.7038, -3.91, -3.7215, -4.3749, -3.91, 1.4215, 0, 3.91, 1.56, 1.4836, 3.91, 0.4821, 0.9169, 3.91, -1.2621, -0.9169, 3.91, -1.2621, -1.4836, 3.91, 0.4821)
+
+[sub_resource type="CylinderMesh" id="Cyl_91"]
+material = SubResource("Mat_rock")
+top_radius = 3.06
+bottom_radius = 5
+height = 6.8
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_91"]
+points = PackedVector3Array(0, -3.4, 5, 3.9092, -3.4, 3.1174, 4.8746, -3.4, -1.1126, 2.1694, -3.4, -4.5048, -2.1694, -3.4, -4.5048, -4.8746, -3.4, -1.1126, -3.9092, -3.4, 3.1174, 0, 3.4, 3.06, 2.3924, 3.4, 1.9079, 2.9833, 3.4, -0.6809, 1.3277, 3.4, -2.757, -1.3277, 3.4, -2.757, -2.9833, 3.4, -0.6809, -2.3924, 3.4, 1.9079)
+
+[sub_resource type="CylinderMesh" id="Cyl_93"]
+material = SubResource("Mat_rock")
+top_radius = 1.32
+bottom_radius = 3.6
+height = 4.6
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_93"]
+points = PackedVector3Array(0, -2.3, 3.6, 3.4238, -2.3, 1.1125, 2.116, -2.3, -2.9125, -2.116, -2.3, -2.9125, -3.4238, -2.3, 1.1125, 0, 2.3, 1.32, 1.2554, 2.3, 0.4079, 0.7759, 2.3, -1.0679, -0.7759, 2.3, -1.0679, -1.2554, 2.3, 0.4079)
+
+[sub_resource type="CylinderMesh" id="Cyl_95"]
+material = SubResource("Mat_rock")
+top_radius = 3.315
+bottom_radius = 5.8
+height = 10.2
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_95"]
+points = PackedVector3Array(0, -5.1, 5.8, 4.5346, -5.1, 3.6162, 5.6546, -5.1, -1.2906, 2.5165, -5.1, -5.2256, -2.5165, -5.1, -5.2256, -5.6546, -5.1, -1.2906, -4.5346, -5.1, 3.6162, 0, 5.1, 3.315, 2.5918, 5.1, 2.0669, 3.2319, 5.1, -0.7377, 1.4383, 5.1, -2.9867, -1.4383, 5.1, -2.9867, -3.2319, 5.1, -0.7377, -2.5918, 5.1, 2.0669)
+
+[sub_resource type="CylinderMesh" id="Cyl_97"]
+material = SubResource("Mat_rock")
+top_radius = 1.2
+bottom_radius = 3.9
+height = 6.9
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_97"]
+points = PackedVector3Array(0, -3.45, 3.9, 3.7091, -3.45, 1.2052, 2.2924, -3.45, -3.1552, -2.2924, -3.45, -3.1552, -3.7091, -3.45, 1.2052, 0, 3.45, 1.2, 1.1413, 3.45, 0.3708, 0.7053, 3.45, -0.9708, -0.7053, 3.45, -0.9708, -1.1413, 3.45, 0.3708)
+
+[sub_resource type="CylinderMesh" id="Cyl_99"]
+material = SubResource("Mat_rock")
+top_radius = 4.25
+bottom_radius = 7
+height = 12.92
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_99"]
+points = PackedVector3Array(0, -6.46, 7, 5.4728, -6.46, 4.3644, 6.8245, -6.46, -1.5576, 3.0372, -6.46, -6.3068, -3.0372, -6.46, -6.3068, -6.8245, -6.46, -1.5576, -5.4728, -6.46, 4.3644, 0, 6.46, 4.25, 3.3228, 6.46, 2.6498, 4.1434, 6.46, -0.9457, 1.844, 6.46, -3.8291, -1.844, 6.46, -3.8291, -4.1434, 6.46, -0.9457, -3.3228, 6.46, 2.6498)
+
+[sub_resource type="CylinderMesh" id="Cyl_101"]
+material = SubResource("Mat_rock")
+top_radius = 1.8
+bottom_radius = 5
+height = 8.74
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_101"]
+points = PackedVector3Array(0, -4.37, 5, 4.7553, -4.37, 1.5451, 2.9389, -4.37, -4.0451, -2.9389, -4.37, -4.0451, -4.7553, -4.37, 1.5451, 0, 4.37, 1.8, 1.7119, 4.37, 0.5562, 1.058, 4.37, -1.4562, -1.058, 4.37, -1.4562, -1.7119, 4.37, 0.5562)
+
+[sub_resource type="CylinderMesh" id="Cyl_103"]
+material = SubResource("Mat_rock")
+top_radius = 2.975
+bottom_radius = 5
+height = 7.48
+radial_segments = 7
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_103"]
+points = PackedVector3Array(0, -3.74, 5, 3.9092, -3.74, 3.1174, 4.8746, -3.74, -1.1126, 2.1694, -3.74, -4.5048, -2.1694, -3.74, -4.5048, -4.8746, -3.74, -1.1126, -3.9092, -3.74, 3.1174, 0, 3.74, 2.975, 2.3259, 3.74, 1.8549, 2.9004, 3.74, -0.662, 1.2908, 3.74, -2.6804, -1.2908, 3.74, -2.6804, -2.9004, 3.74, -0.662, -2.3259, 3.74, 1.8549)
+
+[sub_resource type="CylinderMesh" id="Cyl_105"]
+material = SubResource("Mat_rock")
+top_radius = 1.2
+bottom_radius = 3.5
+height = 5.06
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="Hull_105"]
+points = PackedVector3Array(0, -2.53, 3.5, 3.3287, -2.53, 1.0816, 2.0572, -2.53, -2.8316, -2.0572, -2.53, -2.8316, -3.3287, -2.53, 1.0816, 0, 2.53, 1.2, 1.1413, 2.53, 0.3708, 0.7053, 2.53, -0.9708, -0.7053, 2.53, -0.9708, -1.1413, 2.53, 0.3708)
 
 [node name="Wreck" type="Node3D"]
 
 [node name="Hull" type="StaticBody3D" parent="."]
 collision_mask = 0
 
-[node name="HullCenter" type="MeshInstance3D" parent="Hull"]
-rotation_degrees = Vector3(0, 0, 90)
-mesh = SubResource("Mesh_center")
-
-[node name="Stern" type="MeshInstance3D" parent="Hull"]
-position = Vector3(-22.5, 0, 0)
+[node name="MidHull" type="MeshInstance3D" parent="Hull"]
 rotation_degrees = Vector3(0, 0, -90)
-mesh = SubResource("Mesh_stern")
+mesh = SubResource("Cyl_7")
 
-[node name="BrokenEnd" type="MeshInstance3D" parent="Hull"]
-position = Vector3(21.1, -0.18, 0.30)
-rotation_degrees = Vector3(3, 3, 83)
-mesh = SubResource("Mesh_broken_end")
+[node name="MidHullShape" type="CollisionShape3D" parent="Hull"]
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_7")
 
-[node name="HullCollision" type="CollisionShape3D" parent="Hull"]
-position = Vector3(-0.9, 0, 0)
-shape = SubResource("Shape_hull")
+[node name="MidRib00" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-12.4, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib00Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-12.4, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib01" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-8, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib01Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-8, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib02" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-3.6, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib02Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-3.6, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib03" type="MeshInstance3D" parent="Hull"]
+position = Vector3(0.8, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib03Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(0.8, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib04" type="MeshInstance3D" parent="Hull"]
+position = Vector3(5.2, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib04Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(5.2, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib05" type="MeshInstance3D" parent="Hull"]
+position = Vector3(9.6, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib05Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(9.6, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="MidRib06" type="MeshInstance3D" parent="Hull"]
+position = Vector3(12.4, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_9")
+
+[node name="MidRib06Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(12.4, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_9")
+
+[node name="Casing" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-0.5, 4.6, 0)
+mesh = SubResource("Box_11")
+
+[node name="CasingShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-0.5, 4.6, 0)
+shape = SubResource("BoxShape_11")
+
+[node name="MidAftVoid" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-13.06, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_13")
+
+[node name="MidForeVoid" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.06, 0, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_13")
+
+[node name="AftTear00" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-13.36, 1.4707, -4.0407)
+rotation_degrees = Vector3(-70, 0, 0)
+mesh = SubResource("Box_14")
+
+[node name="AftTear00Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-13.36, 1.4707, -4.0407)
+rotation_degrees = Vector3(-70, 0, 0)
+shape = SubResource("BoxShape_14")
+
+[node name="AftTear01" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-13.48, 4.0407, -1.4707)
+rotation_degrees = Vector3(-20, 0, 0)
+mesh = SubResource("Box_16")
+
+[node name="AftTear01Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-13.48, 4.0407, -1.4707)
+rotation_degrees = Vector3(-20, 0, 0)
+shape = SubResource("BoxShape_16")
+
+[node name="AftTear02" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-13.28, 3.5224, 2.4664)
+rotation_degrees = Vector3(35, 0, 0)
+mesh = SubResource("Box_18")
+
+[node name="AftTear02Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-13.28, 3.5224, 2.4664)
+rotation_degrees = Vector3(35, 0, 0)
+shape = SubResource("BoxShape_18")
+
+[node name="AftTear03" type="MeshInstance3D" parent="Hull"]
+position = Vector3(-13.4, -0.7467, 4.2347)
+rotation_degrees = Vector3(100, 0, 0)
+mesh = SubResource("Box_20")
+
+[node name="AftTear03Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(-13.4, -0.7467, 4.2347)
+rotation_degrees = Vector3(100, 0, 0)
+shape = SubResource("BoxShape_20")
+
+[node name="ForeTear00" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.4, -0.3748, -4.2836)
+rotation_degrees = Vector3(-95, 0, 0)
+mesh = SubResource("Box_20")
+
+[node name="ForeTear00Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(13.4, -0.3748, -4.2836)
+rotation_degrees = Vector3(-95, 0, 0)
+shape = SubResource("BoxShape_20")
+
+[node name="ForeTear01" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.56, 3.0406, -3.0406)
+rotation_degrees = Vector3(-45, 0, 0)
+mesh = SubResource("Box_22")
+
+[node name="ForeTear01Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(13.56, 3.0406, -3.0406)
+rotation_degrees = Vector3(-45, 0, 0)
+shape = SubResource("BoxShape_22")
+
+[node name="ForeTear02" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.32, 4.2836, 0.3748)
+rotation_degrees = Vector3(5, 0, 0)
+mesh = SubResource("Box_24")
+
+[node name="ForeTear02Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(13.32, 4.2836, 0.3748)
+rotation_degrees = Vector3(5, 0, 0)
+shape = SubResource("BoxShape_24")
+
+[node name="ForeTear03" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.52, 2.764, 3.294)
+rotation_degrees = Vector3(50, 0, 0)
+mesh = SubResource("Box_26")
+
+[node name="ForeTear03Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(13.52, 2.764, 3.294)
+rotation_degrees = Vector3(50, 0, 0)
+shape = SubResource("BoxShape_26")
+
+[node name="ForeTear04" type="MeshInstance3D" parent="Hull"]
+position = Vector3(13.28, -1.4707, 4.0407)
+rotation_degrees = Vector3(110, 0, 0)
+mesh = SubResource("Box_18")
+
+[node name="ForeTear04Shape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(13.28, -1.4707, 4.0407)
+rotation_degrees = Vector3(110, 0, 0)
+shape = SubResource("BoxShape_18")
 
 [node name="Sail" type="MeshInstance3D" parent="Hull"]
-position = Vector3(4.0, 6.65, 0)
-rotation_degrees = Vector3(0, 0, -7)
-mesh = SubResource("Mesh_sail")
+position = Vector3(4.5, 8.7, 0)
+mesh = SubResource("Box_28")
 
-[node name="SailCollision" type="CollisionShape3D" parent="Hull"]
-position = Vector3(4.0, 6.65, 0)
-rotation_degrees = Vector3(0, 0, -7)
-shape = SubResource("Shape_sail")
+[node name="SailShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(4.5, 8.7, 0)
+shape = SubResource("BoxShape_28")
 
-[node name="SternControlSurface" type="MeshInstance3D" parent="Hull"]
-position = Vector3(-22, 1.9, 0)
-mesh = SubResource("Mesh_control_surface")
+[node name="SailForward" type="MeshInstance3D" parent="Hull"]
+position = Vector3(8, 8.7, 0)
+mesh = SubResource("Cyl_30")
 
-[node name="Mast" type="MeshInstance3D" parent="Hull"]
-position = Vector3(4.4, 12.4, 0.12)
-rotation_degrees = Vector3(6, 0, -17)
-mesh = SubResource("Mesh_mast")
+[node name="SailForwardShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(8, 8.7, 0)
+shape = SubResource("Hull_30")
+
+[node name="SailAft" type="MeshInstance3D" parent="Hull"]
+position = Vector3(1, 8.7, 0)
+mesh = SubResource("Cyl_30")
+
+[node name="SailAftShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(1, 8.7, 0)
+shape = SubResource("Hull_30")
+
+[node name="SailCap" type="MeshInstance3D" parent="Hull"]
+position = Vector3(4.5, 13.8, 0)
+mesh = SubResource("Box_32")
+
+[node name="SailCapShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(4.5, 13.8, 0)
+shape = SubResource("BoxShape_32")
+
+[node name="FairwaterPlanes" type="MeshInstance3D" parent="Hull"]
+position = Vector3(6.8, 6.8, 0)
+mesh = SubResource("Box_34")
+
+[node name="FairwaterPlanesShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(6.8, 6.8, 0)
+shape = SubResource("BoxShape_34")
+
+[node name="Periscope" type="MeshInstance3D" parent="Hull"]
+position = Vector3(3, 15.7, 0)
+mesh = SubResource("Cyl_36")
+
+[node name="PeriscopeShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(3, 15.7, 0)
+shape = SubResource("Hull_36")
+
+[node name="Snorkel" type="MeshInstance3D" parent="Hull"]
+position = Vector3(5.8, 15.1, 0)
+mesh = SubResource("Cyl_38")
+
+[node name="SnorkelShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(5.8, 15.1, 0)
+shape = SubResource("Hull_38")
 
 [node name="SurveyPlate" type="Marker3D" parent="."]
-position = Vector3(4.5, 11.0, 1.68)
+position = Vector3(4.5, 11, 1.68)
+
+[node name="PlateDetail" type="Node3D" parent="."]
+
+[node name="Backing" type="MeshInstance3D" parent="PlateDetail"]
+position = Vector3(4.5, 11, 1.54)
+mesh = SubResource("Box_40")
+
+[node name="TopBar" type="MeshInstance3D" parent="PlateDetail"]
+position = Vector3(4.5, 11.72, 1.56)
+mesh = SubResource("Box_41")
+
+[node name="BottomBar" type="MeshInstance3D" parent="PlateDetail"]
+position = Vector3(4.5, 10.28, 1.56)
+mesh = SubResource("Box_41")
+
+[node name="LeftBar" type="MeshInstance3D" parent="PlateDetail"]
+position = Vector3(3.43, 11, 1.56)
+mesh = SubResource("Box_42")
+
+[node name="RightBar" type="MeshInstance3D" parent="PlateDetail"]
+position = Vector3(5.57, 11, 1.56)
+mesh = SubResource("Box_42")
+
+[node name="Legend" type="Label3D" parent="PlateDetail"]
+position = Vector3(4.5, 11, 1.6)
+pixel_size = 0.005
+modulate = Color(0.05, 0.06, 0.06, 1)
+outline_size = 0
+shaded = true
+double_sided = false
+text = "SURVEY
+K-07"
+font_size = 88
+
+[node name="PlateShape" type="CollisionShape3D" parent="Hull"]
+position = Vector3(4.5, 11, 1.56)
+shape = SubResource("PlateShape")
+
+[node name="SternSection" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Taper" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-21.25, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_44")
+
+[node name="TaperShape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-21.25, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_44")
+
+[node name="Rib00" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-15.6, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_46")
+
+[node name="Rib00Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-15.6, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_46")
+
+[node name="Rib01" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-19.8, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_48")
+
+[node name="Rib01Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-19.8, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_48")
+
+[node name="Void" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-14.94, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_50")
+
+[node name="Tear00" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-14.68, 2.109, -3.4404)
+rotation_degrees = Vector3(-55, 0, 0)
+mesh = SubResource("Box_24")
+
+[node name="Tear00Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-14.68, 2.109, -3.4404)
+rotation_degrees = Vector3(-55, 0, 0)
+shape = SubResource("BoxShape_24")
+
+[node name="Tear01" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-14.56, 3.8362, 0.7293)
+rotation_degrees = Vector3(10, 0, 0)
+mesh = SubResource("Box_51")
+
+[node name="Tear01Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-14.56, 3.8362, 0.7293)
+rotation_degrees = Vector3(10, 0, 0)
+shape = SubResource("BoxShape_51")
+
+[node name="Tear02" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-14.76, 1.1365, 3.9467)
+rotation_degrees = Vector3(70, 0, 0)
+mesh = SubResource("Box_53")
+
+[node name="Tear02Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-14.76, 1.1365, 3.9467)
+rotation_degrees = Vector3(70, 0, 0)
+shape = SubResource("BoxShape_53")
+
+[node name="SternPlanes" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-24.6, -0.3, 0)
+mesh = SubResource("Box_55")
+
+[node name="SternPlanesShape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-24.6, -0.3, 0)
+shape = SubResource("BoxShape_55")
+
+[node name="Rudder" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-24.8, 1.4, 0)
+rotation_degrees = Vector3(0, 0, 5)
+mesh = SubResource("Box_57")
+
+[node name="RudderShape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-24.8, 1.4, 0)
+rotation_degrees = Vector3(0, 0, 5)
+shape = SubResource("BoxShape_57")
+
+[node name="Hub" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-27.9, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+mesh = SubResource("Cyl_59")
+
+[node name="HubShape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-27.9, -0.3, 0)
+rotation_degrees = Vector3(0, 0, -90)
+shape = SubResource("Hull_59")
+
+[node name="Blade0" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-28, 1.3914, 0.6156)
+rotation_degrees = Vector3(20, 0, 0)
+mesh = SubResource("Box_61")
+
+[node name="Blade0Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-28, 1.3914, 0.6156)
+rotation_degrees = Vector3(20, 0, 0)
+shape = SubResource("BoxShape_61")
+
+[node name="Blade1" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-28, -0.3628, 1.7989)
+rotation_degrees = Vector3(92, 0, 0)
+mesh = SubResource("Box_61")
+
+[node name="Blade1Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-28, -0.3628, 1.7989)
+rotation_degrees = Vector3(92, 0, 0)
+shape = SubResource("BoxShape_61")
+
+[node name="Blade2" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-28, -2.0303, 0.4961)
+rotation_degrees = Vector3(164, 0, 0)
+mesh = SubResource("Box_61")
+
+[node name="Blade2Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-28, -2.0303, 0.4961)
+rotation_degrees = Vector3(164, 0, 0)
+shape = SubResource("BoxShape_61")
+
+[node name="Blade3" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-28, -1.3065, -1.4923)
+rotation_degrees = Vector3(236, 0, 0)
+mesh = SubResource("Box_61")
+
+[node name="Blade3Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-28, -1.3065, -1.4923)
+rotation_degrees = Vector3(236, 0, 0)
+shape = SubResource("BoxShape_61")
+
+[node name="Blade4" type="MeshInstance3D" parent="SternSection"]
+position = Vector3(-28, 0.8082, -1.4184)
+rotation_degrees = Vector3(308, 0, 0)
+mesh = SubResource("Box_61")
+
+[node name="Blade4Shape" type="CollisionShape3D" parent="SternSection"]
+position = Vector3(-28, 0.8082, -1.4184)
+rotation_degrees = Vector3(308, 0, 0)
+shape = SubResource("BoxShape_61")
+
+[node name="BowSection" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Forebody" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(24, -0.9, -1.4)
+rotation_degrees = Vector3(0, 10, -90)
+mesh = SubResource("Cyl_63")
+
+[node name="ForebodyShape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(24, -0.9, -1.4)
+rotation_degrees = Vector3(0, 10, -90)
+shape = SubResource("Hull_63")
+
+[node name="Nose" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(28.82, -0.9, -2.25)
+rotation_degrees = Vector3(0, 10, -90)
+mesh = SubResource("Cyl_65")
+
+[node name="NoseShape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(28.82, -0.9, -2.25)
+rotation_degrees = Vector3(0, 10, -90)
+shape = SubResource("Hull_65")
+
+[node name="Rib00" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(20.8, -0.9, -0.84)
+rotation_degrees = Vector3(0, 10, -90)
+mesh = SubResource("Cyl_67")
+
+[node name="Rib00Shape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(20.8, -0.9, -0.84)
+rotation_degrees = Vector3(0, 10, -90)
+shape = SubResource("Hull_67")
+
+[node name="Rib01" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(24.9, -0.9, -1.56)
+rotation_degrees = Vector3(0, 10, -90)
+mesh = SubResource("Cyl_69")
+
+[node name="Rib01Shape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(24.9, -0.9, -1.56)
+rotation_degrees = Vector3(0, 10, -90)
+shape = SubResource("Hull_69")
+
+[node name="Void" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(20, -0.9, -0.7)
+rotation_degrees = Vector3(0, 10, -90)
+mesh = SubResource("Cyl_50")
+
+[node name="Tear00" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(19.82, 1.2, -4.3373)
+rotation_degrees = Vector3(-60, 0, 0)
+mesh = SubResource("Box_18")
+
+[node name="Tear00Shape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(19.82, 1.2, -4.3373)
+rotation_degrees = Vector3(-60, 0, 0)
+shape = SubResource("BoxShape_18")
+
+[node name="Tear01" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(19.66, 3.3, -0.7)
+mesh = SubResource("Box_51")
+
+[node name="Tear01Shape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(19.66, 3.3, -0.7)
+shape = SubResource("BoxShape_51")
+
+[node name="Tear02" type="MeshInstance3D" parent="BowSection"]
+position = Vector3(19.78, 0.875, 3.1065)
+rotation_degrees = Vector3(65, 0, 0)
+mesh = SubResource("Box_24")
+
+[node name="Tear02Shape" type="CollisionShape3D" parent="BowSection"]
+position = Vector3(19.78, 0.875, 3.1065)
+rotation_degrees = Vector3(65, 0, 0)
+shape = SubResource("BoxShape_24")
+
+[node name="Debris" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CasingSlab" type="MeshInstance3D" parent="Debris"]
+position = Vector3(-4, -2.15, -8)
+rotation_degrees = Vector3(-48, 7, 0)
+mesh = SubResource("Box_71")
+
+[node name="CasingSlabShape" type="CollisionShape3D" parent="Debris"]
+position = Vector3(-4, -2.15, -8)
+rotation_degrees = Vector3(-48, 7, 0)
+shape = SubResource("BoxShape_71")
+
+[node name="ShellPlate" type="MeshInstance3D" parent="Debris"]
+position = Vector3(15, -3.5, -9.5)
+rotation_degrees = Vector3(12, 33, -9)
+mesh = SubResource("Box_73")
+
+[node name="ShellPlateShape" type="CollisionShape3D" parent="Debris"]
+position = Vector3(15, -3.5, -9.5)
+rotation_degrees = Vector3(12, 33, -9)
+shape = SubResource("BoxShape_73")
+
+[node name="FallenMast" type="MeshInstance3D" parent="Debris"]
+position = Vector3(-8, -3.7, 8.5)
+rotation_degrees = Vector3(0, 24, -88)
+mesh = SubResource("Cyl_75")
+
+[node name="FallenMastShape" type="CollisionShape3D" parent="Debris"]
+position = Vector3(-8, -3.7, 8.5)
+rotation_degrees = Vector3(0, 24, -88)
+shape = SubResource("Hull_75")
+
+[node name="HatchCover" type="MeshInstance3D" parent="Debris"]
+position = Vector3(17.5, -3.6, 6.5)
+rotation_degrees = Vector3(7, 20, 5)
+mesh = SubResource("Box_77")
+
+[node name="HatchCoverShape" type="CollisionShape3D" parent="Debris"]
+position = Vector3(17.5, -3.6, 6.5)
+rotation_degrees = Vector3(7, 20, 5)
+shape = SubResource("BoxShape_77")
+
+[node name="Cover" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="WestStack" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-34, 0.78, 15)
+rotation_degrees = Vector3(0, 12, 0)
+mesh = SubResource("Cyl_79")
+
+[node name="WestStackShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-34, 0.78, 15)
+rotation_degrees = Vector3(0, 12, 0)
+shape = SubResource("Hull_79")
+
+[node name="WestStackCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-33.1, 8.09, 14.3)
+rotation_degrees = Vector3(7, 43, -6)
+mesh = SubResource("Cyl_81")
+
+[node name="WestStackCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-33.1, 8.09, 14.3)
+rotation_degrees = Vector3(7, 43, -6)
+shape = SubResource("Hull_81")
+
+[node name="WestFoot" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-39, -1.94, 6)
+rotation_degrees = Vector3(0, 40, 0)
+mesh = SubResource("Cyl_83")
+
+[node name="WestFootShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-39, -1.94, 6)
+rotation_degrees = Vector3(0, 40, 0)
+shape = SubResource("Hull_83")
+
+[node name="WestFootCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-38.1, 1.93, 5.3)
+rotation_degrees = Vector3(7, 71, -6)
+mesh = SubResource("Cyl_85")
+
+[node name="WestFootCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-38.1, 1.93, 5.3)
+rotation_degrees = Vector3(7, 71, -6)
+shape = SubResource("Hull_85")
+
+[node name="DropStack" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-21, 0.78, -22)
+rotation_degrees = Vector3(0, -18, 0)
+mesh = SubResource("Cyl_87")
+
+[node name="DropStackShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-21, 0.78, -22)
+rotation_degrees = Vector3(0, -18, 0)
+shape = SubResource("Hull_87")
+
+[node name="DropStackCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-20.1, 8.09, -22.7)
+rotation_degrees = Vector3(7, 13, -6)
+mesh = SubResource("Cyl_89")
+
+[node name="DropStackCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-20.1, 8.09, -22.7)
+rotation_degrees = Vector3(7, 13, -6)
+shape = SubResource("Hull_89")
+
+[node name="DropShoulder" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-12, -1.6, -24)
+rotation_degrees = Vector3(0, 25, 0)
+mesh = SubResource("Cyl_91")
+
+[node name="DropShoulderShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-12, -1.6, -24)
+rotation_degrees = Vector3(0, 25, 0)
+shape = SubResource("Hull_91")
+
+[node name="DropShoulderCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(-11.1, 2.7, -24.7)
+rotation_degrees = Vector3(7, 56, -6)
+mesh = SubResource("Cyl_93")
+
+[node name="DropShoulderCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(-11.1, 2.7, -24.7)
+rotation_degrees = Vector3(7, 56, -6)
+shape = SubResource("Hull_93")
+
+[node name="DropEastStack" type="MeshInstance3D" parent="Cover"]
+position = Vector3(18, 0.1, -23)
+rotation_degrees = Vector3(0, 8, 0)
+mesh = SubResource("Cyl_95")
+
+[node name="DropEastStackShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(18, 0.1, -23)
+rotation_degrees = Vector3(0, 8, 0)
+shape = SubResource("Hull_95")
+
+[node name="DropEastStackCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(18.9, 6.55, -23.7)
+rotation_degrees = Vector3(7, 39, -6)
+mesh = SubResource("Cyl_97")
+
+[node name="DropEastStackCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(18.9, 6.55, -23.7)
+rotation_degrees = Vector3(7, 39, -6)
+shape = SubResource("Hull_97")
+
+[node name="EastStack" type="MeshInstance3D" parent="Cover"]
+position = Vector3(32, 1.46, 15)
+rotation_degrees = Vector3(0, -30, 0)
+mesh = SubResource("Cyl_99")
+
+[node name="EastStackShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(32, 1.46, 15)
+rotation_degrees = Vector3(0, -30, 0)
+shape = SubResource("Hull_99")
+
+[node name="EastStackCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(32.9, 9.63, 14.3)
+rotation_degrees = Vector3(7, 1, -6)
+mesh = SubResource("Cyl_101")
+
+[node name="EastStackCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(32.9, 9.63, 14.3)
+rotation_degrees = Vector3(7, 1, -6)
+shape = SubResource("Hull_101")
+
+[node name="EastFoot" type="MeshInstance3D" parent="Cover"]
+position = Vector3(39, -1.26, 5)
+rotation_degrees = Vector3(0, 15, 0)
+mesh = SubResource("Cyl_103")
+
+[node name="EastFootShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(39, -1.26, 5)
+rotation_degrees = Vector3(0, 15, 0)
+shape = SubResource("Hull_103")
+
+[node name="EastFootCrown" type="MeshInstance3D" parent="Cover"]
+position = Vector3(39.9, 3.47, 4.3)
+rotation_degrees = Vector3(7, 46, -6)
+mesh = SubResource("Cyl_105")
+
+[node name="EastFootCrownShape" type="CollisionShape3D" parent="Cover"]
+position = Vector3(39.9, 3.47, 4.3)
+rotation_degrees = Vector3(7, 46, -6)
+shape = SubResource("Hull_105")
