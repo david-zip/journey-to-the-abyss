@@ -109,3 +109,17 @@ Run on Godot 4.7.2.
 | Audible output | Not run | All runs used headless or dummy audio |
 
 Rendered caveat: the unmodified `slice_check.gd` failed 4 checks in a long windowed run on a desktop in use. Its capture showed the cabin had released mouse capture. A second run that ignored focus loss still failed 3 survey checks, with the capture showing the view turned away from the plate, which the script never does. A third run passed with the view centred. Outside window input is the likely cause. Leave the test window alone, or the desktop idle, when running it rendered.
+
+## Engine hum · playtest follow-up
+
+Playtest report: the engine was inaudible below full power. The loop was a 49 Hz tone with one overtone, played at about -37 dB at slow and -34 dB at half. It now carries partials up to 392 Hz and follows the engine setting (the higher of thrust and trim), easing over about half a second. `SubAudio.step` takes that setting in place of `shaft_effort()`, which still drives what the creature hears.
+
+| Setting | Volume | Pitch scale |
+| --- | --- | --- |
+| Neutral | -34 dB | 0.85 |
+| Slow | -27 dB | 0.95 |
+| Half | -22 dB | 1.08 |
+| Full | -17 dB | 1.24 |
+| Boost | -13 dB | 1.45 |
+
+Levels were read back from the player with a dummy audio driver, except boost, which was not exercised. Whether each step is audible and comfortable is **Not run** and needs a listener.

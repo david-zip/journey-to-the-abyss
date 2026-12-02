@@ -2,6 +2,12 @@ class_name SubAudio
 extends Node
 
 const RATE := 16000
+## Engine loudness and pitch for neutral, slow, half, full and boost.
+const HUM_DB: Array[float] = [-34.0, -27.0, -22.0, -17.0, -13.0]
+const HUM_PITCH: Array[float] = [0.85, 0.95, 1.08, 1.24, 1.45]
+## Share of the remaining change taken each physics tick, so a step takes about half a second.
+const HUM_EASE := 0.08
+var _hum_level := 0.0
 var _hum: AudioStreamPlayer
 var _breath: AudioStreamPlayer
 var _hull: AudioStreamPlayer
@@ -22,21 +28,25 @@ func _ready() -> void:
 	_clips[&"return"] = _blip(0.16, 610.0)
 	_creak.stream = _groan(2.2)
 	_creak.volume_db = -19
-	_hum.stream = _tone(2.0, 49, 0.02, true)
+	_hum.stream = _engine_loop()
 	_breath.stream = _tone(3.0, 58, 0.72, true, true)
 	_clips[&"scrape"] = _tone(0.62, 78, 0.65, false)
 	_clips[&"impact"] = _tone(0.58, 42, 0.28, false)
 	_clips[&"probe"] = _tone(0.82, 30, 0.17, false)
-	_hum.volume_db = -39
+	_hum.volume_db = HUM_DB[0]
 	_hum.play()
 
 
-func step(effort: float, online: bool, oxygen_ratio: float) -> void:
+## drive is the engine setting: 0 neutral, 1 to 3 for the detents, 4 for boost.
+func step(drive: int, online: bool, oxygen_ratio: float) -> void:
 	if _hum == null:
 		return
 	if online:
-		_hum.volume_db = lerpf(-39, -15, effort)
-		_hum.pitch_scale = lerpf(0.9, 1.45, effort)
+		_hum_level = lerpf(_hum_level, float(drive), HUM_EASE)
+		var low := mini(int(_hum_level), HUM_DB.size() - 2)
+		var blend := _hum_level - low
+		_hum.volume_db = lerpf(HUM_DB[low], HUM_DB[low + 1], blend)
+		_hum.pitch_scale = lerpf(HUM_PITCH[low], HUM_PITCH[low + 1], blend)
 	else:
 		_hum.stop()
 		if not _breath.playing and oxygen_ratio > 0:
@@ -124,6 +134,26 @@ func _wave(bytes: PackedByteArray) -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = RATE
 	stream.data = bytes
+	return stream
+
+
+## A motor drone. The upper partials carry it on speakers that cannot play the low note.
+func _engine_loop() -> AudioStreamWAV:
+	# Whole numbers of cycles in the two seconds keep the loop seamless.
+	var partials := {49.0: 0.40, 98.0: 0.26, 147.0: 0.22, 196.0: 0.16, 294.0: 0.10, 392.0: 0.06}
+	var frames := RATE * 2
+	var bytes := PackedByteArray()
+	bytes.resize(frames * 2)
+	for index in range(frames):
+		var time := float(index) / RATE
+		var sample := 0.0
+		for hz: float in partials:
+			sample += sin(TAU * hz * time) * float(partials[hz])
+		sample *= 0.9 + 0.1 * sin(TAU * 7.0 * time)
+		bytes.encode_s16(index * 2, int(clampf(sample, -1.0, 1.0) * 26000.0))
+	var stream := _wave(bytes)
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_end = frames
 	return stream
 
 

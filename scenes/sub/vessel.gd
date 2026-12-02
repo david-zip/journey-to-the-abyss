@@ -139,7 +139,8 @@ func _physics_process(delta: float) -> void:
 	_scope.queue_redraw()
 	_crt.vessel_online = online
 	_crt.queue_redraw()
-	audio.step(shaft_effort(), online, oxygen / tuning.oxygen_seconds)
+	var drive := 4 if boosting else maxi(absi(longitudinal_detent), absi(vertical_detent))
+	audio.step(drive, online, oxygen / tuning.oxygen_seconds)
 
 
 func scope_visible() -> bool:
