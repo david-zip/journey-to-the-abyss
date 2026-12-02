@@ -23,7 +23,16 @@ extends Resource
 @export var surface_clearance := 1.65
 @export var descent_gate_depth := 475.0
 @export var surface_fade_depth := 180.0
+## Depth where the last natural light in the water is gone.
+@export var water_dark_depth := 200.0
+@export var hull_creak_depth := 285.0
+## A very dim exterior fill that opens up the shelf after the first headlit rock.
+@export var shelf_light_start_depth := 482.0
+@export var shelf_light_full_depth := 494.0
+@export_range(0.0, 1.0, 0.01) var shelf_light_energy := 0.3
 @export_range(0.25, 60.0) var sonar_auto_interval_s := 6.0
+## Reach of the downward and aimed cone. Full Sweep keeps its own 160 m.
+@export var directional_range := 100.0
 
 @export_group("Battery")
 @export_range(1.0, 200.0) var battery_capacity := 100.0

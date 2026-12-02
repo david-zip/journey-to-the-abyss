@@ -2,7 +2,7 @@ extends SceneTree
 ## Rock collision and route checks, run inside the full dive.
 
 const DIVE := preload("res://scenes/dive/Dive.tscn")
-const LARGE := ["RidgeNorth", "RidgeSouth", "LipRock01", "LipRock02", "LipRock03", "ShelfRock05"]
+const LARGE := ["RidgeNorth", "RidgeSouth", "LipRock01", "LipRock02", "LipRock03", "ShelfRock05", "ApproachSpire"]
 const SHELF := ["ShelfRock01", "ShelfRock02", "ShelfRock03", "ShelfRock04", "ShelfRock06", "ShelfRock07", "ShelfRock08"]
 const SUB_SIZE := Vector3(2.96, 2.78, 5.82)
 

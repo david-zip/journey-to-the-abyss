@@ -5,6 +5,8 @@ const RATE := 16000
 var _hum: AudioStreamPlayer
 var _breath: AudioStreamPlayer
 var _hull: AudioStreamPlayer
+var _sonar: AudioStreamPlayer
+var _creak: AudioStreamPlayer
 var _clips: Dictionary = {}
 
 
@@ -14,6 +16,12 @@ func _ready() -> void:
 	_hum = _player()
 	_breath = _player()
 	_hull = _player()
+	_sonar = _player()
+	_creak = _player()
+	_clips[&"ping"] = _blip(0.34, 920.0)
+	_clips[&"return"] = _blip(0.16, 610.0)
+	_creak.stream = _groan(2.2)
+	_creak.volume_db = -19
 	_hum.stream = _tone(2.0, 49, 0.02, true)
 	_breath.stream = _tone(3.0, 58, 0.72, true, true)
 	_clips[&"scrape"] = _tone(0.62, 78, 0.65, false)
@@ -48,12 +56,75 @@ func contact(kind: StringName, speed: float, _normal: Vector3) -> void:
 	_hull.play()
 
 
+func ping(_pulse: Dictionary) -> void:
+	_play_sonar(&"ping", -21)
+
+
+func echo_return(_echo: Dictionary) -> void:
+	_play_sonar(&"return", -25)
+
+
+func creak() -> void:
+	if _creak != null:
+		_creak.play()
+
+
 func silence() -> void:
 	if _hum == null:
 		return
+	_sonar.stop()
+	_creak.stop()
 	_hum.stop()
 	_breath.stop()
 	_hull.stop()
+
+
+func _play_sonar(clip: StringName, volume: float) -> void:
+	if _sonar == null:
+		return
+	_sonar.stream = _clips[clip]
+	_sonar.volume_db = volume
+	_sonar.play()
+
+
+func _blip(seconds: float, hz: float) -> AudioStreamWAV:
+	var bytes := PackedByteArray()
+	bytes.resize(int(seconds * RATE) * 2)
+	for index in range(int(seconds * RATE)):
+		var time := float(index) / RATE
+		var envelope := exp(-7.0 * time / seconds) * minf(time * 400.0, 1.0)
+		bytes.encode_s16(index * 2, int(sin(TAU * hz * time) * envelope * 22000.0))
+	return _wave(bytes)
+
+
+## Metal under load: a falling low note that catches and slips.
+func _groan(seconds: float) -> AudioStreamWAV:
+	var frames := int(seconds * RATE)
+	var bytes := PackedByteArray()
+	bytes.resize(frames * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 285
+	var phase := 0.0
+	var grip := 0.0
+	var held := 0.0
+	for index in range(frames):
+		var progress := float(index) / frames
+		phase += TAU * lerpf(112.0, 68.0, progress) / RATE
+		if index % 520 == 0:
+			grip = rng.randf_range(0.15, 1.0)
+		held = lerpf(held, grip, 0.02)
+		var tone := sin(phase) + 0.5 * sin(phase * 2.76) + 0.25 * sin(phase * 5.4)
+		var sample := tone * held * pow(sin(PI * progress), 1.5) * 0.5
+		bytes.encode_s16(index * 2, int(clampf(sample, -1.0, 1.0) * 28000.0))
+	return _wave(bytes)
+
+
+func _wave(bytes: PackedByteArray) -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = bytes
+	return stream
 
 
 func _player() -> AudioStreamPlayer:

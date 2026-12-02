@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/creature/creature.gd" id="1_creature"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Body"]
+disable_ambient_light = true
 albedo_color = Color(0.085, 0.15, 0.15, 1)
 roughness = 0.71
 
@@ -14,6 +15,7 @@ radial_segments = 16
 rings = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_Belly"]
+disable_ambient_light = true
 albedo_color = Color(0.18, 0.23, 0.2, 1)
 roughness = 0.71
 
@@ -25,6 +27,7 @@ radial_segments = 16
 rings = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_Fin"]
+disable_ambient_light = true
 albedo_color = Color(0.061, 0.11, 0.11, 1)
 roughness = 0.71
 
@@ -36,6 +39,7 @@ radial_segments = 16
 rings = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_Eye"]
+disable_ambient_light = true
 albedo_color = Color(0.38, 0.36, 0.24, 1)
 roughness = 0.71
 

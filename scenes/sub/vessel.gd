@@ -44,6 +44,7 @@ func _ready() -> void:
 	sonar = PrototypeSonar.new()
 	sonar.position = Vector3(0, 0.12, -3.03)
 	sonar.interval = tuning.sonar_auto_interval_s
+	sonar.directional_range = tuning.directional_range
 	sonar.directional_cost = tuning.directional_pulse_cost
 	sonar.full_sweep_cost = tuning.full_sweep_cost
 	add_child(sonar)
@@ -51,16 +52,20 @@ func _ready() -> void:
 	headlight.position = sonar.position + Vector3(0, -0.3, -0.05)
 	headlight.spot_range = 28
 	headlight.spot_angle = 14
-	headlight.light_energy = 4.0
+	headlight.light_energy = 6.0
+	headlight.spot_attenuation = 0.7
 	headlight.light_color = Color(0.77, 0.89, 0.84)
 	headlight.light_cull_mask = 1
 	headlight.shadow_enabled = true
 	headlight.visible = false
 	add_child(headlight)
+	add_child(MarineSnow.new())
 	_setup_sonar_displays()
 	audio = SubAudio.new()
 	add_child(audio)
 	hull_contact.connect(audio.contact)
+	sonar.transmitted.connect(audio.ping)
+	sonar.returned.connect(audio.echo_return)
 	battery.capacity = tuning.battery_capacity
 	battery.base_load_per_minute = tuning.base_load_per_minute
 	battery.charge = battery.capacity
