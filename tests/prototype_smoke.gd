@@ -67,25 +67,55 @@ func _check_controls() -> void:
 	await _ticks(140)
 	_check("released Ctrl preserves half-down and reaches 2 m/s", vessel.vertical_detent == -2 and absf(vessel.velocity.y + 2.0) < 0.04)
 
-	_key(KEY_A, true)
-	await _ticks(12)
-	_check("held A turns the sub", vessel.rotation.y > 0.06)
-	_key(KEY_ALT, true)
+	var initial_heading := vessel.rotation.y
 	_mouse(Vector2(140, -95))
 	_mouse(Vector2(140, -95))
-	await _ticks(1)
-	var held_heading := vessel.rotation.y
+	await _ticks(2)
 	var look_rotation := camera.rotation
-	await _ticks(12)
-	_check("Alt changes camera look while freezing yaw", cabin.freelook and look_rotation.length() > 0.15 and is_equal_approx(vessel.rotation.y, held_heading))
-	_key(KEY_ALT, false)
 	await _ticks(24)
-	_check("held turn stays blocked after Alt and view recenters", is_equal_approx(vessel.rotation.y, held_heading) and camera.rotation.is_zero_approx())
+	_check("Seated mouse freely looks and holds its view without changing heading",
+		look_rotation.length() > 0.15 and camera.rotation.is_equal_approx(look_rotation)
+		and is_equal_approx(vessel.rotation.y, initial_heading))
+	_key(KEY_A, true)
+	_mouse(Vector2(-70, 20))
+	await _ticks(12)
+	_check("Held A steers while the mouse changes the view",
+		vessel.rotation.y > initial_heading + 0.06 and not camera.rotation.is_equal_approx(look_rotation))
+
+	await _tap(KEY_P)
+	_button(MOUSE_BUTTON_RIGHT, true)
+	await _ticks(2)
+	var held_heading := vessel.rotation.y
+	var aim_view := camera.rotation
+	_mouse(Vector2(85, -110))
+	await _ticks(12)
+	_check("Directional aim holds the camera and heading while moving sonar aim",
+		cabin.aiming and vessel.sonar.aim.length() > 5.0
+		and camera.rotation.is_equal_approx(aim_view) and is_equal_approx(vessel.rotation.y, held_heading))
+	var stored_aim := vessel.sonar.aim
+	_button(MOUSE_BUTTON_RIGHT, false)
+	await _ticks(2)
+	_check("Releasing sonar aim retains the former view with held steering blocked",
+		not cabin.aiming and camera.rotation.is_equal_approx(aim_view) and is_equal_approx(vessel.rotation.y, held_heading))
+	_mouse(Vector2(40, 22))
+	await _ticks(3)
+	_check("Mouse look resumes with the sonar aim held at its last position",
+		not camera.rotation.is_equal_approx(aim_view) and is_equal_approx(vessel.rotation.y, held_heading)
+		and vessel.sonar.aim.is_equal_approx(stored_aim))
 	_key(KEY_A, false)
 	_key(KEY_A, true)
 	await _ticks(8)
-	_check("fresh turn press restores steering", vessel.rotation.y > held_heading + 0.03)
+	_check("Fresh turn press restores steering after sonar aim", vessel.rotation.y > held_heading + 0.03)
 	_key(KEY_A, false)
+	await _tap(KEY_C)
+	_button(MOUSE_BUTTON_RIGHT, true)
+	aim_view = camera.rotation
+	_mouse(Vector2(30, 22))
+	await _ticks(3)
+	_check("Full Sweep leaves default mouse look available with right mouse held",
+		not cabin.aiming and not camera.rotation.is_equal_approx(aim_view))
+	_button(MOUSE_BUTTON_RIGHT, false)
+	await _tap(KEY_P)
 	await _ticks(90)
 	var settled_heading := vessel.rotation.y
 	await _ticks(12)
@@ -126,6 +156,13 @@ func _check_controls() -> void:
 	_click()
 	await _ticks(1)
 	_check("recapture does not consume background keys as commands", cabin.controls_captured and vessel.longitudinal_detent == 2)
+	var recaptured_view := camera.rotation
+	_mouse(Vector2(120, 80))
+	await _ticks(2)
+	_check("Recapture discards the first mouse delta", camera.rotation.is_equal_approx(recaptured_view))
+	_mouse(Vector2(45, 15))
+	await _ticks(2)
+	_check("Freelook resumes on the next mouse delta", not camera.rotation.is_equal_approx(recaptured_view))
 	await _tap(KEY_ESCAPE)
 	_check("Escape releases capture", not cabin.controls_captured)
 	_click()
@@ -156,6 +193,14 @@ func _check_controls() -> void:
 		await _tap(KEY_SHIFT)
 	await _ticks(420)
 	_check("full ascent clamps its detent and keeps the hull submerged", vessel.vertical_detent == 3 and is_equal_approx(vessel.get_depth(), vessel.tuning.surface_clearance) and is_zero_approx(vessel.velocity.y))
+	vessel.battery.charge = 0.0
+	await _ticks(2)
+	var blackout_view := camera.rotation
+	_mouse(Vector2(45, -50))
+	_mouse(Vector2(45, -50))
+	await _ticks(3)
+	_check("Blackout retains seated mouse look", not vessel.online and cabin.seated
+		and not camera.rotation.is_equal_approx(blackout_view))
 	current_scene.queue_free()
 	await process_frame
 
@@ -164,13 +209,13 @@ func _check_cruise() -> void:
 	var vessel := await _new_dive()
 	await _tap(KEY_F)
 	if not _capture_dir.is_empty():
-		_key(KEY_ALT, true)
 		_mouse(Vector2(0, -130))
 		_mouse(Vector2(0, -130))
 		await _ticks(4)
 		_capture("surface.png")
-		_key(KEY_ALT, false)
-		await _ticks(18)
+		var pitch_pixels := vessel.pilot_camera.rotation_degrees.x / vessel.tuning.mouse_degrees_per_pixel
+		_mouse(Vector2(0, pitch_pixels))
+		await _ticks(4)
 	await _tap(KEY_CTRL)
 	_key(KEY_CTRL, true)
 	var elapsed_ticks := 0
@@ -190,11 +235,10 @@ func _check_cruise() -> void:
 	_check("neutral-ahead half-down cruise reaches 475 m within 240 ± 15 s", vessel.get_depth() >= gate and absf(seconds - 240.0) <= 15.0 and vessel.longitudinal_detent == 0 and vessel.vertical_detent == -2)
 	if not _capture_dir.is_empty():
 		await _tap(KEY_SPACE)
-		_key(KEY_ALT, true)
 		_mouse(Vector2(0, 142))
 		await _ticks(4)
 		_capture("shelf.png")
-		_key(KEY_ALT, false)
+		_mouse(Vector2(0, -142))
 		await _tap(KEY_CTRL)
 		await _ticks(420)
 		await _tap(KEY_SPACE)
@@ -270,9 +314,14 @@ func _mouse(relative: Vector2) -> void:
 
 
 func _click() -> void:
+	_button(MOUSE_BUTTON_LEFT, true)
+	_button(MOUSE_BUTTON_LEFT, false)
+
+
+func _button(button_index: MouseButton, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
+	event.button_index = button_index
+	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 

@@ -18,7 +18,6 @@ extends Resource
 @export var walk_speed := 1.8
 @export var seat_reach := 1.3
 @export var mouse_degrees_per_pixel := 0.115
-@export_range(0.01, 1.0, 0.01) var look_return_seconds := 0.25
 
 @export_group("Route")
 @export var surface_clearance := 1.65

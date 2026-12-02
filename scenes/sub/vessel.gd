@@ -344,9 +344,9 @@ func _update_instruments() -> void:
 	elif cabin.seat_exit_blocked:
 		_controls_hud.text = "Seat exit obstructed"
 	elif cabin.seated:
-		_controls_hud.text = "W/S  Thrust   Shift/Ctrl  Trim   A/D  Turn   Alt  Look   Space  Stop   F  Stand"
+		_controls_hud.text = "W/S  Thrust   Shift/Ctrl  Trim   A/D  Turn   Mouse  Look   Space  Stop   F  Stand"
 		if get_depth() >= 350:
-			_controls_hud.text = "H  Light   P  Sonar   M  Mode   C  Coverage   RMB  Aim   Q  Ping   R  Boost   Space  Stop"
+			_controls_hud.text = "Mouse  Look   H  Light   P  Sonar   M  Mode   C  Coverage   RMB  Aim   Q  Ping   R  Boost   Space  Stop"
 	elif cabin.can_reach_seat():
 		_controls_hud.text = "F  Sit at controls    |    WASD  Walk    Mouse  Look"
 	else:
