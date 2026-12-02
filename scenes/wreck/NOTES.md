@@ -17,7 +17,7 @@ No groups, signals or scripts. `PlateDetail` is visual only; its collider is `Hu
 
 - Midsection and sail separate the +Z approach side from the drop side.
 - Rock stacks: west `(-34, 15)` and `(-39, 6)`, drop side `(-21, -22)`, `(-12, -24)` and `(18, -23)`, east `(32, 15)` and `(39, 5)`.
-- The bow break near `x = 16` passes the sub along Z with under 1 m to spare per side at its tightest.
+- The bow break passes a level sub along Z. With the sub axis on Z, hull-centre `x` from 15.75 to 17.6 was clear at `y` -2.5, 0 and 3; aim for 16.6.
 
 ## Check
 
