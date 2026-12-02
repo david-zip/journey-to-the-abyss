@@ -13,6 +13,7 @@ Use this procedure for agent checks and human playtests. The [prototype plan](PR
 & $godot --headless --path . --import
 & $godot --headless --path . --quit-after 120
 & $godot --headless --path . --script res://tests/prototype_smoke.gd
+& $godot --headless --path . --fixed-fps 60 --script res://tests/slice_check.gd
 & $godot --path .
 ```
 
@@ -31,7 +32,7 @@ Run import before the smoke checks. Record exit codes and inspect stdout/stderr 
 | Power spend · M4 | Run a normal survey and record charge at start, descent gate, survey and return. Compare the tuning ledger with observed loads and route time. On fresh runs compare matched Manual and automatic pulses, and exercise a minute of automatic Full Sweep or extended R. Test low charge and insufficient-charge attempts in both firing modes in the harness. | Gauge low-charge sector is visible. Each transmitted pulse costs the same for matching coverage. Rejected attempts produce no debit, echo or cue. Save per-load charge totals and route timings. |
 | Shelf and drop blackout · M4 | Launch each fixture below separately. Allow charge to fall naturally to zero. While drifting and sinking, leave the seat, look for the clip beside it, pick up with E and toggle T. Walk or reseat before oxygen ends. Observe the outcome and restart with Enter or the button. | Powered thrust, headlight and CRT cut together. Forward drift decays. Shelf motion settles on terrain, and the drop can finish midwater. Cabin feet and torch remain usable, audio falls toward silence, timeout and restart are repeatable. Save charge/depth/speed/oxygen timestamps and a visible or written account of both runs. |
 
-Planned fixture invocations, available once implemented in debug builds. With the encounter fixture, save its spawn transforms and cue setup alongside results. The normal release start always uses the near-surface spawn.
+Debug fixture invocations. With the encounter fixture, save its spawn transforms and cue setup alongside results. The normal release start always uses the near-surface spawn.
 
 ```powershell
 & $godot --path . -- --scenario encounter
@@ -51,6 +52,8 @@ Record P, M, C and Q input edges, simulation timestamps, firing mode, coverage, 
 ## Manual-only observations
 
 Judge the water surface, the scale and pacing of the long descent, the narrow beam and wreck silhouette, analogue gauge and CRT readability, the clarity of controls and survey prompts, and comfort during walking, turning and impacts. Listen for the difference between thruster hum, terrain scrape, creature bump, breathing and silence. Judge whether the creature appears to move and search believably and whether the cabin stays visibly coherent during blackout. Use a separate outcome/restart check in the exported executable when one exists. State which observations came from a person in rendered play.
+
+The [slice verification record](SLICE_PLAYTEST.md) contains the observed results and a short checklist for a human playthrough.
 
 ## Windows export
 

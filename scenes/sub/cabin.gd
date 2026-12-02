@@ -5,6 +5,8 @@ const WALK_KEYS: Array[StringName] = [&"walk_forward", &"walk_back", &"walk_left
 const SEAT_KEYS: Array[StringName] = [
 	&"seat_interact", &"throttle_ahead", &"throttle_astern", &"throttle_up", &"throttle_down",
 	&"turn_left", &"turn_right", &"seat_freelook", &"all_stop",
+	&"headlight", &"sonar_power", &"sonar_mode", &"sonar_coverage", &"sonar_fire",
+	&"sonar_aim", &"survey_interact", &"boost", &"torch_toggle",
 ]
 const TURN_KEYS: Array[StringName] = [&"turn_left", &"turn_right"]
 const CABIN_LAYER := 1 << 2
@@ -24,6 +26,12 @@ var seated := false
 var controls_captured := false
 var seat_exit_blocked := false
 var freelook := false
+var aiming := false
+var survey_held := false
+var interact_pressed := false
+var sonar_edges: Array[bool] = [false, false, false, false]
+var torch_pressed := false
+var _boost_blocked := false
 var _held: Dictionary[StringName, bool] = {}
 var _pressed: Dictionary[StringName, int] = {}
 var _turn_blocked: Dictionary[StringName, bool] = {}
@@ -70,7 +78,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if _discard_mouse_motion:
 			_discard_mouse_motion = false
-		elif not seated or _is_held(&"seat_freelook"):
+		elif not seated or _is_held(&"seat_freelook") or _is_held(&"sonar_aim"):
 			_mouse_motion += event.screen_relative
 		return
 	if event.is_echo():
@@ -104,6 +112,7 @@ func release_capture() -> void:
 	_turn_blocked.clear()
 	_mouse_motion = Vector2.ZERO
 	_vessel.hold_heading()
+	_vessel.boosting = false
 
 
 func can_reach_seat() -> bool:
@@ -141,6 +150,12 @@ func _change_seat() -> bool:
 
 func step_controls(delta: float) -> void:
 	var changed_seat := _pressed.has(&"seat_interact") and _change_seat()
+	var commands := seated and not changed_seat and _vessel.online
+	var wants_aim := commands and _is_held(&"sonar_aim") and _vessel.sonar.powered and not _vessel.sonar.full_sweep
+	if wants_aim != aiming:
+		_block_held_turns()
+		_vessel.hold_heading()
+	aiming = wants_aim
 	var wants_freelook := seated and _is_held(&"seat_freelook")
 	if wants_freelook != freelook:
 		_block_held_turns()
@@ -150,19 +165,37 @@ func step_controls(delta: float) -> void:
 			_look_return_elapsed = 0.0
 	freelook = wants_freelook
 	var stop := _pressed.has(&"all_stop") and (seated or can_reach_seat())
+	if not _is_held(&"boost"):
+		_boost_blocked = false
+	elif stop or changed_seat:
+		_boost_blocked = true
+	_vessel.boosting = commands and _is_held(&"boost") and not _boost_blocked
 	if stop:
 		_vessel.all_stop()
-	elif seated and not changed_seat:
+	elif commands:
 		var longitudinal_step := _press_axis(&"throttle_ahead", &"throttle_astern")
 		var vertical_step := _press_axis(&"throttle_up", &"throttle_down")
 		_vessel.step_detents(longitudinal_step, vertical_step)
-	if seated and controls_captured and not freelook and not changed_seat and not stop:
+	if commands and controls_captured and not freelook and not aiming and not stop:
 		_vessel.turn_input = int(_can_turn(&"turn_right")) - int(_can_turn(&"turn_left"))
 	else:
 		_vessel.turn_input = 0
 	var motion_degrees := _mouse_motion * _vessel.tuning.mouse_degrees_per_pixel
+	if aiming:
+		var aim := _vessel.sonar.aim + Vector2(motion_degrees.x, -motion_degrees.y)
+		_vessel.sonar.aim = aim.clamp(Vector2(-160, -85), Vector2(160, 85))
+	if commands and _pressed.has(&"headlight"):
+		_vessel.headlight.visible = not _vessel.headlight.visible
+	sonar_edges.assign([commands and _pressed.has(&"sonar_power"),
+		commands and _pressed.has(&"sonar_mode"), commands and _pressed.has(&"sonar_coverage"),
+		commands and _pressed.has(&"sonar_fire")])
+	survey_held = commands and _is_held(&"survey_interact")
+	interact_pressed = _pressed.has(&"survey_interact")
+	torch_pressed = _pressed.has(&"torch_toggle")
 	if seated:
-		if freelook:
+		if aiming:
+			pass
+		elif freelook:
 			_seat_look -= motion_degrees
 			_seat_look.x = clampf(_seat_look.x, -100.0, 100.0)
 			_seat_look.y = clampf(_seat_look.y, -75.0, 75.0)

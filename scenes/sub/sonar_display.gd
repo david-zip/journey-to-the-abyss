@@ -1,0 +1,54 @@
+class_name SonarDisplay
+extends Control
+
+const INK := Color(0.56, 0.91, 0.53)
+const DIM := Color(0.18, 0.39, 0.24)
+var sonar: PrototypeSonar
+var vessel_online := true
+
+
+func _draw() -> void:
+	if not vessel_online:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.005, 0.012, 0.009))
+		return
+	if sonar == null:
+		return
+	var font := ThemeDB.fallback_font
+	var center := Vector2(size.x * 0.42, size.y * 0.56)
+	var radius := minf(size.x * 0.31, size.y * 0.36)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.052, 0.034, 0.98))
+	draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), DIM, false)
+	for ring in range(1, 4):
+		draw_arc(center, radius * ring / 3, 0, TAU, 48, DIM, 1, true)
+	draw_line(center - Vector2(radius, 0), center + Vector2(radius, 0), DIM)
+	draw_line(center - Vector2(0, radius), center + Vector2(0, radius), DIM)
+	var mode := "AUTO" if sonar.automatic else "MANUAL"
+	var coverage := "FULL" if sonar.full_sweep else "CONE"
+	var status := "OFF"
+	if sonar.powered:
+		status = "%.1fs" % maxf(0.0, sonar.deadline - sonar.clock) if sonar.automatic else "READY"
+	draw_string(font, Vector2(12, 21), "%s   %s   %s" % [mode, coverage, status], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+	if sonar.powered and not sonar.full_sweep:
+		var angle := deg_to_rad(sonar.aim.x) - PI / 2
+		draw_arc(center, radius + 4, angle - 0.24, angle + 0.24, 16, INK, 2, true)
+		draw_string(font, Vector2(size.x * 0.76, 54), "%+.0f°" % sonar.aim.y, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
+	if sonar.frame.is_empty():
+		return
+	var limit: float = sonar.frame.range
+	var forward: Vector3 = -sonar.frame.basis.z
+	var heading := fposmod(rad_to_deg(atan2(forward.x, -forward.z)), 360.0)
+	draw_string(font, Vector2(12, size.y - 9), "SHOT %03.0f°  %.0fm  /  %.0fm" % [heading, sonar.frame.depth, limit], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lightened(0.28))
+	var marked: Array[Vector2] = []
+	for echo in sonar.echoes:
+		var age: float = sonar.clock - echo.time
+		var fade := 1.0 - clampf(age / PrototypeSonar.PERSISTENCE, 0, 1)
+		var point: Vector2 = center + Vector2(sin(echo.bearing), -cos(echo.bearing)) * (echo.range / limit) * radius
+		draw_circle(point, 2.0, Color(INK, fade), true, -1, true)
+		var has_nearby_label := false
+		for label in marked:
+			if point.distance_squared_to(label) < 900.0:
+				has_nearby_label = true
+				break
+		if not has_nearby_label:
+			marked.append(point)
+			draw_string(font, point + Vector2(4, -2), "%+.0f" % echo.depth, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(INK, fade * 0.85))

@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/dive/dive.gd" id="1_dive"]
 [ext_resource type="PackedScene" path="res://scenes/sub/Submarine.tscn" id="2_sub"]
 [ext_resource type="PackedScene" path="res://scenes/trench/Trench.tscn" id="3_trench"]
 [ext_resource type="PackedScene" path="res://scenes/wreck/Wreck.tscn" id="4_wreck"]
+[ext_resource type="PackedScene" path="res://scenes/creature/Creature.tscn" id="5_creature"]
 
 [sub_resource type="Environment" id="Environment_water"]
 resource_local_to_scene = true
@@ -38,3 +39,5 @@ position = Vector3(-60, -496, 0)
 
 [node name="Submarine" parent="." instance=ExtResource("2_sub")]
 unique_name_in_owner = true
+
+[node name="Creature" parent="." instance=ExtResource("5_creature")]

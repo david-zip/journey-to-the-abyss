@@ -1,6 +1,6 @@
 # Journey to the Abyss
 
-A first-person submarine horror prototype for Windows. Milestone 1 starts inside a small sub at 8 m and ends at a playable graybox approach to the trench shelf and wreck.
+A first-person submarine horror prototype for Windows. Start at 8 m, descend to the first trench shelf, survey the K-07 wreck and return to the recovery marker. Thrust, light and sonar share one battery. If power fails, the sub keeps sinking and you can leave the seat and use the independent torch.
 
 ## Launch
 
@@ -15,8 +15,13 @@ From PowerShell at the project root, set `$godot` to your Godot console executab
 | Walking | **WASD** moves. **Mouse** looks. **F** sits when near the seat. |
 | Seated | Tap **W/S** to step ahead/astern and **Shift/Ctrl** to step up/down. Throttle settings stay latched on release. Hold **A/D** to turn. Hold **Alt** and move the mouse to look without steering. **F** stands and leaves both throttles active. |
 | All-stop | **Space** clears both throttles when seated or near the controls. The sub coasts before settling. |
+| Ship systems | **H** toggles the headlight. **P** powers sonar, **M** selects Manual or Automatic, and **C** selects Directional or Full Sweep. Hold **right mouse** and move to aim the cone. Tap **Q** once per Manual pulse. Hold **R** to boost. |
+| Survey | While seated, settle within 12 m and face the K-07 plate. Hold **E** for three seconds when prompted. Follow the return cue and stop in range of the blinking marker. |
+| Blackout | **F** leaves the seat. Near the clip beside it, **E** picks up the torch and **T** toggles it. Use **Enter** or **Restart dive** after either outcome. |
 | Mouse capture | **Esc** releases the mouse. Click the game window to recapture. |
 
-For the standard route, sit with **F**, tap **Ctrl** twice, and leave the longitudinal lever neutral. Hold **Alt** and look up at the surface, then watch the depth gauge through open water. At **475 m**, press **Space** and look down toward the shelf. Use slow ahead to approach the wreck. The cruise takes about four minutes. Change `vertical_speeds.y` in `resources/PrototypeTuning.tres` to tune half-down speed.
+For the standard route, sit with **F**, tap **Ctrl** twice, and leave forward thrust neutral. Hold **Alt** and look up at the surface. At **475 m**, press **Space** and look down toward the shelf. Trim to about **485 m** and use slow ahead near the plate. Switch on the headlight within range. After recording, ascend to **455 m** and follow the return cue. To see the drop, hold around **475 m** and pass above the wreck toward the far shelf edge before trimming deeper. The descent takes about four minutes.
 
-See the [shared playtest procedure](docs/PLAYTEST.md) and [Milestone 1 evidence and wreck handoff](docs/MILESTONE_1.md).
+For a normal-launch failure, enable Automatic Full Sweep and keep descending until the battery runs out. For repeatable debug setups, append `-- --scenario encounter`, `-- --scenario blackout_shelf`, or `-- --scenario blackout_drop` to the CLI launch. The Windows x64 export preset targets `builds/Journey to the Abyss.exe` and requires matching Godot export templates.
+
+See the [shared playtest procedure](docs/PLAYTEST.md), [slice verification and remaining human checks](docs/SLICE_PLAYTEST.md), and [Milestone 1 handoff](docs/MILESTONE_1.md).
