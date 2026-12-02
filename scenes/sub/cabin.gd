@@ -4,7 +4,7 @@ extends Node3D
 const WALK_KEYS: Array[StringName] = [&"walk_forward", &"walk_back", &"walk_left", &"walk_right"]
 const SEAT_KEYS: Array[StringName] = [
 	&"seat_interact", &"throttle_ahead", &"throttle_astern", &"throttle_up", &"throttle_down",
-	&"turn_left", &"turn_right", &"seat_freelook", &"all_stop",
+	&"turn_left", &"turn_right", &"all_stop",
 	&"headlight", &"sonar_power", &"sonar_mode", &"sonar_coverage", &"sonar_fire",
 	&"sonar_aim", &"survey_interact", &"boost", &"torch_toggle",
 ]
@@ -25,7 +25,6 @@ const WALK_PROXY_ORIGIN := Vector3(0.0, 2048.0, 0.0)
 var seated := false
 var controls_captured := false
 var seat_exit_blocked := false
-var freelook := false
 var aiming := false
 var survey_held := false
 var interact_pressed := false
@@ -39,8 +38,6 @@ var _mouse_motion := Vector2.ZERO
 var _discard_mouse_motion := false
 var _walk_look := Vector2.ZERO
 var _seat_look := Vector2.ZERO
-var _look_return_from := Vector2.ZERO
-var _look_return_elapsed := 0.0
 
 
 func _ready() -> void:
@@ -78,7 +75,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if _discard_mouse_motion:
 			_discard_mouse_motion = false
-		elif not seated or _is_held(&"seat_freelook") or _is_held(&"sonar_aim"):
+		else:
 			_mouse_motion += event.screen_relative
 		return
 	if event.is_echo():
@@ -138,8 +135,6 @@ func _change_seat() -> bool:
 	seated = not seated
 	seat_exit_blocked = false
 	_seat_look = Vector2.ZERO
-	_look_return_from = Vector2.ZERO
-	_look_return_elapsed = 0.0
 	_mouse_motion = Vector2.ZERO
 	_block_held_turns()
 	_vessel.hold_heading()
@@ -156,14 +151,6 @@ func step_controls(delta: float) -> void:
 		_block_held_turns()
 		_vessel.hold_heading()
 	aiming = wants_aim
-	var wants_freelook := seated and _is_held(&"seat_freelook")
-	if wants_freelook != freelook:
-		_block_held_turns()
-		_vessel.hold_heading()
-		if not wants_freelook:
-			_look_return_from = _seat_look
-			_look_return_elapsed = 0.0
-	freelook = wants_freelook
 	var stop := _pressed.has(&"all_stop") and (seated or can_reach_seat())
 	if not _is_held(&"boost"):
 		_boost_blocked = false
@@ -176,7 +163,7 @@ func step_controls(delta: float) -> void:
 		var longitudinal_step := _press_axis(&"throttle_ahead", &"throttle_astern")
 		var vertical_step := _press_axis(&"throttle_up", &"throttle_down")
 		_vessel.step_detents(longitudinal_step, vertical_step)
-	if commands and controls_captured and not freelook and not aiming and not stop:
+	if commands and controls_captured and not aiming and not stop:
 		_vessel.turn_input = int(_can_turn(&"turn_right")) - int(_can_turn(&"turn_left"))
 	else:
 		_vessel.turn_input = 0
@@ -193,16 +180,9 @@ func step_controls(delta: float) -> void:
 	interact_pressed = _pressed.has(&"survey_interact")
 	torch_pressed = _pressed.has(&"torch_toggle")
 	if seated:
-		if aiming:
-			pass
-		elif freelook:
+		if not aiming:
 			_seat_look -= motion_degrees
-			_seat_look.x = clampf(_seat_look.x, -100.0, 100.0)
-			_seat_look.y = clampf(_seat_look.y, -75.0, 75.0)
-		else:
-			_look_return_elapsed += delta
-			var ratio := clampf(_look_return_elapsed / _vessel.tuning.look_return_seconds, 0.0, 1.0)
-			_seat_look = _look_return_from.lerp(Vector2.ZERO, smoothstep(0.0, 1.0, ratio))
+			_seat_look = _seat_look.clamp(Vector2(-100, -75), Vector2(100, 75))
 	else:
 		_walk_look -= motion_degrees
 		_walk_look.x = wrapf(_walk_look.x, -180.0, 180.0)

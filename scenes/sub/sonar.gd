@@ -5,7 +5,6 @@ signal transmitted(pulse: Dictionary)
 signal heard(pulse: Dictionary)
 
 const EXTERIOR := 1
-const REFLECTORS := EXTERIOR | 8
 const WAVE_SPEED := 400.0
 const PERSISTENCE := 8.0
 const CONE_DEGREES := 14.0
@@ -17,6 +16,8 @@ var aim := Vector2.ZERO
 var clock := 0.0
 var deadline := 0.0
 var interval := 6.0
+var directional_cost := 0.65
+var full_sweep_cost := 1.10
 var pulse_count := 0
 var frame: Dictionary = {}
 var echoes: Array[Dictionary] = []
@@ -55,7 +56,7 @@ func blackout() -> void:
 	deadline = 0.0
 	_pending.clear()
 	echoes.clear()
-	frame.clear()
+	frame = {}
 
 
 func aim_direction() -> Vector3:
@@ -65,7 +66,7 @@ func aim_direction() -> Vector3:
 
 
 func _try_transmit(spend: Callable) -> void:
-	if not spend.call(4.0 if full_sweep else 1.0):
+	if not spend.call(full_sweep_cost if full_sweep else directional_cost):
 		return
 	pulse_count += 1
 	var pulse := {
@@ -81,17 +82,20 @@ func _try_transmit(spend: Callable) -> void:
 	var limit: float = pulse.range
 	var directions := _directions(full_sweep, pulse.aim)
 	for direction in directions:
-		var hit := ray(global_position, global_position + direction * limit, REFLECTORS)
-		if hit.is_empty():
-			continue
-		var offset: Vector3 = hit.position - global_position
-		var local := global_basis.inverse() * offset
-		_pending.append({
-			"id": pulse_count, "range": offset.length(), "bearing": atan2(local.x, -local.z),
-			"depth": -offset.y, "time": clock + 2.0 * offset.length() / WAVE_SPEED,
-			"position": hit.position,
-		})
+		var hit := ray(global_position, global_position + direction * limit, EXTERIOR)
+		if not hit.is_empty():
+			_queue_echo(pulse, hit.position, false)
 	transmitted.emit(pulse)
+
+
+func _queue_echo(pulse: Dictionary, position_seen: Vector3, contact: bool) -> void:
+	var offset: Vector3 = position_seen - pulse.origin
+	var local: Vector3 = pulse.basis.inverse() * offset
+	_pending.append({
+		"id": pulse.id, "range": offset.length(), "bearing": atan2(local.x, -local.z),
+		"depth": -offset.y, "time": pulse.time + 2.0 * offset.length() / WAVE_SPEED,
+		"position": position_seen, "contact": contact,
+	})
 
 
 func _directions(full: bool, forward: Vector3) -> Array[Vector3]:
@@ -144,6 +148,10 @@ func _listen() -> void:
 				var in_coverage: bool = pulse.full or offset.normalized().dot(pulse.aim) >= pulse.cone_dot
 				if offset.length() <= pulse.range and in_coverage and ray(origin, contact, EXTERIOR).is_empty():
 					heard.emit(pulse)
+					# Use the actual wave crossing for this moving reflector.
+					# A sparse terrain ray grid can miss it between samples.
+					if powered and frame.get("id", 0) == pulse.id:
+						_queue_echo(pulse, contact, true)
 				continue
 		if radius > pulse.range + 2.0:
 			_waves.remove_at(index)

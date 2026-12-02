@@ -14,6 +14,7 @@ var return_time := 0.0
 var survey_recorded := false
 var outcome := ""
 var _route: Label
+var _vision_fade: ColorRect
 var _ending: ColorRect
 var _ending_text: Label
 var _restart: Button
@@ -56,6 +57,11 @@ func _physics_process(delta: float) -> void:
 	perception.step()
 	if not vessel.online:
 		_route.text = ""
+		var tuning := vessel.tuning
+		var duration := tuning.oxygen_seconds
+		var fade_start := clampf(tuning.blackout_clear_seconds, 0, duration * 0.5)
+		var fade_end := clampf(duration - tuning.blackout_full_dark_seconds, duration * 0.75, duration)
+		_vision_fade.color.a = smoothstep(fade_start, fade_end, duration - vessel.oxygen)
 		if vessel.oxygen <= 0:
 			finish("Dive ended")
 		return
@@ -123,6 +129,11 @@ func _setup_route_display() -> void:
 	_route.add_theme_color_override("font_shadow_color", Color.BLACK)
 	_route.add_theme_constant_override("shadow_offset_y", 2)
 	_route.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vision_fade = ColorRect.new()
+	layer.add_child(_vision_fade)
+	_vision_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vision_fade.color = Color(0, 0, 0, 0)
+	_vision_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ending = ColorRect.new()
 	layer.add_child(_ending)
 	_ending.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -190,6 +201,7 @@ func _scenario() -> String:
 func _setup_failure_fixture(scenario: String) -> void:
 	if scenario != "blackout_shelf" and scenario != "blackout_drop":
 		return
+	vessel.all_stop()
 	vessel.global_position = Vector3(-60, -490.61, 90) if scenario == "blackout_shelf" else Vector3(-60, -505, -128)
 	vessel.velocity = Vector3.FORWARD * 2.0
 	vessel.battery.charge = 0.2

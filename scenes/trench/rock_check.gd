@@ -3,6 +3,7 @@ extends SceneTree
 
 const DIVE := preload("res://scenes/dive/Dive.tscn")
 const LARGE := ["RidgeNorth", "RidgeSouth", "LipRock01", "LipRock02", "LipRock03", "ShelfRock05"]
+const SHELF := ["ShelfRock01", "ShelfRock02", "ShelfRock03", "ShelfRock04", "ShelfRock06", "ShelfRock07", "ShelfRock08"]
 const SUB_SIZE := Vector3(2.96, 2.78, 5.82)
 
 var _failures := 0
@@ -21,10 +22,15 @@ func _run() -> void:
 	await _ticks(3)
 	_check_shapes()
 	_check_routes()
+	await _check_room()
 	# name, start, heading in degrees (0 faces -Z, -90 faces +X)
 	await _drive("head-on into ShelfRock05", "ShelfRock05", Vector3(-25, -498, 150), 0.0)
 	await _drive("into the RidgeNorth face", "RidgeNorth", Vector3(-55, -493, 72), -90.0)
 	await _drive("glancing RidgeNorth", "RidgeNorth", Vector3(-55, -493, 94), -65.0)
+	await _drive("head-on into ShelfRock02", "ShelfRock02", Vector3(-99, -498, 45), 0.0)
+	await _drive("glancing ShelfRock02", "ShelfRock02", Vector3(-92, -498, 45), 0.0)
+	await _drive("head-on into ShelfRock03", "ShelfRock03", Vector3(-41, -498, 70), 0.0)
+	await _drive("glancing ShelfRock03", "ShelfRock03", Vector3(-37.5, -498, 70), 0.0)
 	print("Rock check: %s" % ("PASS" if _failures == 0 else "%d FAILURE(S)" % _failures))
 	quit(0 if _failures == 0 else 1)
 
@@ -32,8 +38,9 @@ func _run() -> void:
 func _check_shapes() -> void:
 	var body: StaticBody3D = _dive.get_node("Trench/RockColliders")
 	_check("rock body is on layer 1 with no mask", body.collision_layer == 1 and body.collision_mask == 0)
-	_check("only the six large rocks have shapes", body.get_child_count() == LARGE.size())
-	for rock_name: String in LARGE:
+	var drawn_rocks := _dive.get_node("Trench/StoneScatter").get_child_count()
+	_check("every drawn rock has a shape (%d)" % drawn_rocks, body.get_child_count() == drawn_rocks and drawn_rocks == LARGE.size() + SHELF.size())
+	for rock_name: String in LARGE + SHELF:
 		var rock: MeshInstance3D = _dive.get_node("Trench/StoneScatter/" + rock_name)
 		var shape_node: CollisionShape3D = body.get_node(rock_name)
 		var points := (shape_node.shape as ConvexPolygonShape3D).points
@@ -49,10 +56,12 @@ func _check_shapes() -> void:
 		var centre := rock.global_position
 		var query := PhysicsRayQueryParameters3D.create(centre + Vector3.UP * 40.0, centre, 1)
 		var hit := _space().intersect_ray(query)
-		var owner_name := ""
-		if not hit.is_empty() and hit.collider == body:
-			owner_name = body.shape_owner_get_owner(body.shape_find_owner(hit.shape)).name
-		_check("a ray is blocked by %s" % rock_name, owner_name == rock_name)
+		_check("a ray from above is blocked by %s" % rock_name, _rock_hit(hit) == rock_name)
+		# Sideways, low over the floor, through the same call that sonar and creature senses use.
+		var reach := maxf(rock.scale.x, rock.scale.z) + 3.0
+		var level := Vector3(centre.x, maxf(centre.y, -498.5), centre.z)
+		var across := _vessel.sonar.ray(level + Vector3.LEFT * reach, level + Vector3.RIGHT * reach, 1)
+		_check("sight across %s is blocked" % rock_name, _rock_hit(across) == rock_name)
 
 
 func _check_routes() -> void:
@@ -90,6 +99,61 @@ func _clear_route(label: String, points: Array) -> void:
 	_check("route clear: %s" % label, true)
 
 
+## Flood-fills where a sub of any heading fits while skimming the floor, with and without the shelf rocks.
+func _check_room() -> void:
+	var body: StaticBody3D = _dive.get_node("Trench/RockColliders")
+	var with_rocks := _reachable()
+	for rock_name: String in SHELF:
+		(body.get_node(rock_name) as CollisionShape3D).disabled = true
+	await _ticks(2)
+	var without := _reachable()
+	for rock_name: String in SHELF:
+		(body.get_node(rock_name) as CollisionShape3D).disabled = false
+	await _ticks(2)
+	var sealed := 0
+	for cell: Vector2i in with_rocks.free:
+		if without.reached.has(cell) and not with_rocks.reached.has(cell):
+			sealed += 1
+	print("ROOM floor cells reachable %d of %d free (before: %d of %d), newly sealed %d" % [with_rocks.reached.size(), with_rocks.free.size(), without.reached.size(), without.free.size(), sealed])
+	_check("shelf rocks seal off no floor-level pocket", sealed == 0 and with_rocks.reached.size() > 1000)
+
+
+func _reachable() -> Dictionary:
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(SUB_SIZE.z, SUB_SIZE.y, SUB_SIZE.z)  # long side both ways: any heading fits
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var free := {}
+	# 2 m grid over the shelf: x -116..-4, z -96..156.
+	for column in range(57):
+		for row in range(127):
+			query.transform = Transform3D(Basis.IDENTITY, Vector3(-116 + column * 2, -498.4, -96 + row * 2))
+			if _space().intersect_shape(query, 1).is_empty():
+				free[Vector2i(column, row)] = true
+	var start := Vector2i(28, 93)  # below the descent column, (-60, 90)
+	var reached := {}
+	var queue: Array[Vector2i] = []
+	if free.has(start):
+		reached[start] = true
+		queue.append(start)
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			if free.has(next) and not reached.has(next):
+				reached[next] = true
+				queue.append(next)
+	return {"free": free, "reached": reached}
+
+
+func _rock_hit(hit: Dictionary) -> String:
+	var body: StaticBody3D = _dive.get_node("Trench/RockColliders")
+	if hit.is_empty() or hit.collider != body:
+		return ""
+	return body.shape_owner_get_owner(body.shape_find_owner(hit.shape)).name
+
+
 ## Drives the real vessel at half ahead for 15 s, then repeats with that rock's shape disabled.
 func _drive(label: String, rock_name: String, start: Vector3, heading: float) -> void:
 	var shape_node: CollisionShape3D = _dive.get_node("Trench/RockColliders/" + rock_name)
@@ -98,7 +162,7 @@ func _drive(label: String, rock_name: String, start: Vector3, heading: float) ->
 	var ghost := await _run_leg(start, heading)
 	shape_node.disabled = false
 	var gap: float = (solid.end as Vector3).distance_to(ghost.end)
-	print("DRIVE %s: contacts %d, end %s, free end %s, final second moved %.2f m at reported %.2f m/s, %.1f m apart" % [label, solid.contacts, solid.end, ghost.end, solid.moved, solid.reported, gap])
+	print("DRIVE %s: contacts %d, end %s, free end %s, final second moved %.2f m at actual_velocity %.2f m/s, %.1f m apart" % [label, solid.contacts, solid.end, ghost.end, solid.moved, solid.reported, gap])
 	_check("%s: the sub touches the rock and is deflected or stopped" % label, solid.contacts > 0 and gap > 3.0)
 	_check("%s: the hull never ends a tick inside the rock" % label, solid.inside == 0)
 
@@ -129,7 +193,7 @@ func _run_leg(start: Vector3, heading: float) -> Dictionary:
 			late = _vessel.global_position
 	var end := _vessel.global_position
 	var moved := late.distance_to(end)  # over the final second
-	var reported := _vessel.velocity.length()
+	var reported := _vessel.actual_velocity.length()
 	_vessel.all_stop()
 	return {"end": end, "contacts": contacts, "inside": inside, "moved": moved, "reported": reported}
 

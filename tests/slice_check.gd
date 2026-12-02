@@ -107,19 +107,19 @@ func _sonar_and_contacts() -> void:
 		contact.append(kind)
 		print("HULL %s %.2f m/s" % [kind, speed])
 	)
-	_place(Vector3(-2.3, -415, 45))
-	_sub.velocity = Vector3(1.4, 0, 0)
-	await _ticks(65)
-	_check("Slow scrape hits the wall", contact.has(&"scrape"))
-	await _ticks(45)
-	_place(Vector3(-2.3, -415, 45))
-	_sub.velocity = Vector3(5, 0, 0)
-	await _ticks(35)
-	_check("Hard impact hits the wall and triggers camera feedback", contact.has(&"impact"))
+	_place(Vector3(-5, -415, 45))
 	_sub.rotation.y = -PI / 2
+	_sub.step_detents(1, 0)
+	await _ticks(240)
+	_check("Slow scrape hits the wall once under sustained thrust", contact == [&"scrape"])
+	_place(Vector3(-8, -415, 45))
+	await _ticks(4)
+	_sub.step_detents(2, 0)
+	await _ticks(180)
+	_check("Hard impact hits the wall and triggers camera feedback", contact.has(&"impact"))
 	_sub.longitudinal_detent = 3
 	await _ticks(140)
-	_check("Holding thrust into a wall does not repeat the initial hard impact", contact.count(&"impact") == 1)
+	_check("Holding thrust into a wall does not repeat the initial hard impact", contact == [&"scrape", &"impact"])
 
 
 func _survey_route() -> void:
@@ -271,7 +271,7 @@ func _creature_checks() -> void:
 	var visible_before := _sub.sonar.ray(creature.global_position, _sub.global_position, 1).is_empty()
 	_key(KEY_R, true)
 	for tick in range(420):
-		if _sub.global_position.z <= 29:
+		if _sub.global_position.z <= 24:
 			break
 		await physics_frame
 	await _tap(KEY_SPACE)
@@ -320,6 +320,19 @@ func _power_checks() -> void:
 	var budget := DiveBattery.new()
 	_check("Exact charge permits one final pulse", budget.spend(100) and budget.charge == 0 and not budget.spend(1))
 	await _new_dive()
+	_place(Vector3(-85, -485, 80))
+	_dive.creature.global_position = Vector3(-85, -485, 56)
+	_dive.creature.set_physics_process(false)
+	await _ticks(2)
+	var last_ping: Array[int] = []
+	_sub.sonar.heard.connect(func(pulse: Dictionary) -> void: last_ping.append(pulse.id))
+	_sub.battery.charge = _sub.sonar.full_sweep_cost
+	_sub.sonar.step(0, true, false, true, false, _sub.try_spend)
+	_sub.sonar.step(0, false, false, false, true, _sub.try_spend)
+	await _ticks(30)
+	_check("Last paid pulse reaches the creature after blackout while CRT stays empty",
+		not _sub.online and last_ping == [1] and _sub.sonar.echoes.is_empty() and _sub.sonar.frame.is_empty())
+	await _new_dive()
 	_sub.battery.charge = 0.6
 	await _tap(KEY_P)
 	await _tap(KEY_Q)
@@ -342,7 +355,7 @@ func _power_checks() -> void:
 	await _tap(KEY_P)
 	await _tap(KEY_C)
 	await _tap(KEY_M)
-	for tick in range(60 * 170):
+	for tick in range(60 * 500):
 		if not _sub.online:
 			break
 		await physics_frame
@@ -368,20 +381,38 @@ func _power_checks() -> void:
 	for scenario in ["blackout_shelf", "blackout_drop"]:
 		await _new_dive()
 		_dive._setup_failure_fixture(scenario)
-		await _ticks(150)
+		var start_depth := _sub.get_depth()
+		await _ticks(170)
 		var blackout_depth := _sub.get_depth()
-		_check(scenario + " loses power through continuous load", not _sub.online and _sub.oxygen < 50 and _sub.get_depth() > blackout_depth - 0.1)
+		_check(scenario + " loses power through continuous load and starts sinking",
+			not _sub.online and _sub.oxygen < _sub.tuning.oxygen_seconds and blackout_depth > start_depth)
 		await _blackout_actions()
-		await _ticks(1100)
+		_check(scenario + " early torch view is clear of fade and oxygen readout",
+			_dive._vision_fade.color.a == 0.0 and _sub.get_node("%AheadHud").text.is_empty())
+		_capture(scenario + "-torch-clear.png")
+		await _ticks(1500)
+		_check(scenario + " vision dims while torch remains on",
+			_dive._vision_fade.color.a > 0.0 and _dive._vision_fade.color.a < 1.0 and _sub.torch.lit)
 		if scenario == "blackout_shelf":
 			_check("Shelf blackout settles on solid terrain", _sub.get_depth() > 498 and _sub.get_depth() < 499 and absf(_sub.actual_velocity.y) < 0.1)
 			_capture("blackout-shelf-torch.png")
 		else:
 			_check("Drop blackout keeps sinking in open water", _sub.get_depth() > blackout_depth + 23 and _sub.actual_velocity.y < -1.4)
 			_capture("blackout-drop-torch.png")
+		while _sub.oxygen > 2.0 and _dive.outcome.is_empty():
+			await physics_frame
+		_check(scenario + " reaches full black before outcome with torch on",
+			_dive._vision_fade.color.a == 1.0 and _sub.torch.lit and _dive.outcome.is_empty())
+		_capture(scenario + "-full-dark.png")
 		await _wait_outcome()
 		print("BLACKOUT %s final=%.2f oxygen=%.1f" % [scenario, _sub.get_depth(), _sub.oxygen])
 		_check(scenario + " reaches oxygen ending", _dive.outcome == "Dive ended" and is_zero_approx(_sub.oxygen))
+		await _tap(KEY_ENTER)
+		await _ticks(15)
+		_check(scenario + " restarts to fresh lights and clear vision",
+			current_scene != _dive and current_scene is PrototypeDive
+			and current_scene.vessel.online and current_scene._vision_fade.color.a == 0.0)
+		_dive = current_scene as PrototypeDive
 
 
 func _blackout_actions() -> void:

@@ -29,8 +29,10 @@ var sonar: PrototypeSonar
 var headlight: SpotLight3D
 var _scope: SonarDisplay
 var _crt: SonarDisplay
-var _shake := 0.0
-var _contact_delay := 0.0
+var _kick := Vector3.ZERO
+var _kick_age := 1.0
+var _terrain_contacts: Array[Dictionary] = []
+var _hover_y: float = NAN
 var audio: SubAudio
 var battery := DiveBattery.new()
 var oxygen := 0.0
@@ -42,6 +44,8 @@ func _ready() -> void:
 	sonar = PrototypeSonar.new()
 	sonar.position = Vector3(0, 0.12, -3.03)
 	sonar.interval = tuning.sonar_auto_interval_s
+	sonar.directional_cost = tuning.directional_pulse_cost
+	sonar.full_sweep_cost = tuning.full_sweep_cost
 	add_child(sonar)
 	headlight = SpotLight3D.new()
 	headlight.position = sonar.position + Vector3(0, -0.3, -0.05)
@@ -58,6 +62,7 @@ func _ready() -> void:
 	add_child(audio)
 	hull_contact.connect(audio.contact)
 	battery.capacity = tuning.battery_capacity
+	battery.base_load_per_minute = tuning.base_load_per_minute
 	battery.charge = battery.capacity
 	oxygen = tuning.oxygen_seconds
 	torch = CabinTorch.new()
@@ -100,8 +105,7 @@ func try_spend(cost: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	_contact_delay = maxf(0, _contact_delay - delta)
-	_shake = maxf(0, _shake - delta)
+	_kick_age += delta
 	cabin.step_controls(delta)
 	if online:
 		battery.drain(delta, longitudinal_detent, vertical_detent, boosting, headlight.visible, sonar.powered)
@@ -120,8 +124,11 @@ func _physics_process(delta: float) -> void:
 		_step_sinking(delta)
 		oxygen = maxf(0, oxygen - delta)
 	actual_velocity = (global_position - previous_position) / delta
-	pilot_camera.h_offset = sin(105 * _shake) * _shake * 0.13
-	pilot_camera.v_offset = cos(89 * _shake) * _shake * 0.11
+	var local_kick := pilot_camera.global_basis.inverse() * _kick
+	var envelope := exp(-_kick_age * 12.0) * cos(_kick_age * 26.0)
+	pilot_camera.h_offset = local_kick.x * envelope
+	pilot_camera.v_offset = local_kick.y * envelope
+	pilot_camera.position += pilot_camera.basis.z * local_kick.z * envelope
 	_update_instruments()
 	_scope.visible = scope_visible()
 	_scope.queue_redraw()
@@ -151,9 +158,7 @@ func _step_sinking(delta: float) -> void:
 	velocity.x *= factor
 	velocity.z *= factor
 	velocity.y = move_toward(velocity.y, -tuning.powerless_terminal_sink, tuning.powerless_acceleration * delta)
-	var approach := velocity
-	move_and_slide()
-	_report_collision(approach)
+	_move_hull()
 
 
 func step_detents(longitudinal_steps: int, vertical_steps: int) -> void:
@@ -162,6 +167,7 @@ func step_detents(longitudinal_steps: int, vertical_steps: int) -> void:
 
 
 func all_stop() -> void:
+	_hover_y = NAN
 	longitudinal_detent = 0
 	vertical_detent = 0
 	boosting = false
@@ -197,48 +203,87 @@ func _step_propulsion(delta: float) -> void:
 			yaw_rate = 0.0
 	rotation.y += yaw_rate * delta
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
-	if longitudinal_detent == 0 and not boosting:
-		horizontal *= exp(-delta / tuning.longitudinal_coast_seconds)
-		if horizontal.length_squared() < 0.0001:
-			horizontal = Vector3.ZERO
-	else:
-		var speed := tuning.boost_speed if boosting else _speed_for(longitudinal_detent, tuning.longitudinal_speeds)
-		var target := -global_basis.z * speed
-		horizontal = horizontal.move_toward(target, tuning.longitudinal_acceleration * delta)
+	var ahead := -global_basis.z
+	var fore_speed := tuning.boost_speed if boosting else _speed_for(longitudinal_detent, tuning.longitudinal_speeds)
+	var fore_thrust := ahead * _drag_force(fore_speed, tuning.linear_drag.x, tuning.quadratic_drag.x)
+	var drag := horizontal.normalized() * _drag_force(horizontal.length(), tuning.linear_drag.x, tuning.quadratic_drag.x)
+	horizontal += (fore_thrust - drag) * (delta / tuning.effective_mass_kg.x)
+	if fore_speed == 0.0 and horizontal.length_squared() < 0.0001:
+		horizontal = Vector3.ZERO
+
+	var trim_speed := _speed_for(vertical_detent, tuning.vertical_speeds)
 	var vertical := velocity.y
-	if vertical_detent == 0:
-		vertical *= exp(-delta / tuning.vertical_coast_seconds)
-		if absf(vertical) <= tuning.hover_deadband:
-			vertical = 0.0
-	else:
-		vertical = move_toward(vertical, _speed_for(vertical_detent, tuning.vertical_speeds), tuning.vertical_acceleration * delta)
+	var trim_thrust := _drag_force(trim_speed, tuning.linear_drag.y, tuning.quadratic_drag.y)
+	var vertical_drag := _drag_force(vertical, tuning.linear_drag.y, tuning.quadratic_drag.y)
+	vertical += (trim_thrust - vertical_drag) * (delta / tuning.effective_mass_kg.y)
+	if vertical_detent != 0:
+		_hover_y = NAN
+	elif is_nan(_hover_y) and absf(vertical) <= tuning.hover_deadband:
+		_hover_y = global_position.y
+	if not is_nan(_hover_y):
+		var error := _hover_y - global_position.y
+		vertical = clampf(error * 2.0, -tuning.hover_deadband, tuning.hover_deadband) if absf(error) > 0.001 else 0.0
 	var space_to_surface := maxf(0.0, get_depth() - tuning.surface_clearance)
 	var meets_surface := vertical > 0.0 and vertical * delta >= space_to_surface
 	if meets_surface:
 		vertical = space_to_surface / delta
 	velocity = Vector3(horizontal.x, vertical, horizontal.z)
-	if not velocity.is_zero_approx():
-		var approach := velocity
-		move_and_slide()
-		_report_collision(approach)
+	_move_hull()
 	if meets_surface:
 		velocity.y = 0.0
 
 
-func _report_collision(approach: Vector3) -> void:
-	for index in range(get_slide_collision_count()):
-		var normal := get_slide_collision(index).get_normal()
-		if velocity.dot(normal) < 0:
-			velocity = velocity.slide(normal)
-		var speed := -approach.dot(normal)
-		if speed < 0.35 or _contact_delay > 0:
+func _drag_force(speed: float, linear: float, quadratic: float) -> float:
+	return speed * (linear + quadratic * absf(speed))
+
+
+func _move_hull() -> void:
+	var approach := velocity
+	var contacts: Array[Dictionary] = []
+	if not velocity.is_zero_approx():
+		move_and_slide()
+		for index in range(get_slide_collision_count()):
+			var collision := get_slide_collision(index)
+			var normal := collision.get_normal()
+			var collider := collision.get_collider_rid()
+			var shape := collision.get_collider_shape_index()
+			if velocity.dot(normal) < 0:
+				velocity = velocity.slide(normal)
+			var speed := -approach.dot(normal)
+			if _has_surface(contacts, collider, shape):
+				continue
+			contacts.append({"collider": collider, "shape": shape, "normal": normal})
+			if speed >= 0.25 and not _has_surface(_terrain_contacts, collider, shape):
+				var hard := speed >= (1.35 if absf(normal.y) >= 0.6 else 2.5)
+				if hard:
+					_camera_kick(normal, clampf(speed * 0.036, 0.045, 0.15))
+				hull_contact.emit(&"impact" if hard else &"scrape", speed, normal)
+
+	# A resting slide may report no collision for a frame. Retain the latch
+	# while the hull is still within the separation margin of the same face.
+	for contact in _terrain_contacts:
+		if _has_surface(contacts, contact.collider, contact.shape):
 			continue
-		_contact_delay = 0.65
-		if speed >= 2.5:
-			_shake = 0.48
-			hull_contact.emit(&"impact", speed, normal)
-		else:
-			hull_contact.emit(&"scrape", speed, normal)
+		var nearby := KinematicCollision3D.new()
+		if test_move(global_transform, -contact.normal * 0.04, nearby, safe_margin, true):
+			for index in range(nearby.get_collision_count()):
+				if nearby.get_collider_rid(index) == contact.collider and nearby.get_collider_shape_index(index) == contact.shape:
+					contacts.append(contact)
+					break
+	_terrain_contacts = contacts
+
+
+func _has_surface(contacts: Array[Dictionary], collider: RID, shape: int) -> bool:
+	for contact in contacts:
+		if contact.collider == collider and contact.shape == shape:
+			return true
+	return false
+
+
+func _camera_kick(normal: Vector3, magnitude: float) -> void:
+	var residual := _kick * exp(-_kick_age * 12.0)
+	_kick = (residual + normal * magnitude).limit_length(0.15)
+	_kick_age = 0.0
 
 
 func shaft_effort() -> float:
@@ -257,7 +302,8 @@ func shaft_effort() -> float:
 
 func creature_bump(normal: Vector3) -> void:
 	velocity += normal * 0.6
-	_shake = 0.34
+	_hover_y = NAN
+	_camera_kick(normal, 0.04)
 	hull_contact.emit(&"probe", 0.6, normal)
 
 
@@ -282,7 +328,7 @@ func _update_instruments() -> void:
 	_vertical_hud.text = "TRIM   %s" % _detent_label(vertical_detent, "UP", "DOWN")
 	if not online:
 		_depth_hud.text = "POWER OFFLINE"
-		_ahead_hud.text = "OXYGEN   %02.0f s" % ceilf(oxygen)
+		_ahead_hud.text = ""
 		_vertical_hud.text = "TORCH   %s" % ("ON" if torch.lit else "OFF")
 		_controls_hud.text = "F  Stand and find the torch beside the seat" if cabin.seated else "E  Pick up torch at clip    T  Torch    F  Sit"
 		if torch.carried:
@@ -298,9 +344,9 @@ func _update_instruments() -> void:
 	elif cabin.seat_exit_blocked:
 		_controls_hud.text = "Seat exit obstructed"
 	elif cabin.seated:
-		_controls_hud.text = "W/S  Thrust   Shift/Ctrl  Trim   A/D  Turn   Alt  Look   Space  Stop   F  Stand"
+		_controls_hud.text = "W/S  Thrust   Shift/Ctrl  Trim   A/D  Turn   Mouse  Look   Space  Stop   F  Stand"
 		if get_depth() >= 350:
-			_controls_hud.text = "H  Light   P  Sonar   M  Mode   C  Coverage   RMB  Aim   Q  Ping   R  Boost   Space  Stop"
+			_controls_hud.text = "Mouse  Look   H  Light   P  Sonar   M  Mode   C  Coverage   RMB  Aim   Q  Ping   R  Boost   Space  Stop"
 	elif cabin.can_reach_seat():
 		_controls_hud.text = "F  Sit at controls    |    WASD  Walk    Mouse  Look"
 	else:
