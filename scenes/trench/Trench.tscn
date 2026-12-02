@@ -1,0 +1,179 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Shader" path="res://scenes/trench/surface.gdshader" id="1_surface"]
+
+[sub_resource type="ShaderMaterial" id="Material_surface"]
+resource_local_to_scene = true
+shader = ExtResource("1_surface")
+
+[sub_resource type="PlaneMesh" id="Mesh_surface"]
+size = Vector2(840, 840)
+
+[sub_resource type="StandardMaterial3D" id="Material_Shelf"]
+albedo_color = Color(0.29, 0.34, 0.33, 1)
+roughness = 0.98
+
+[sub_resource type="StandardMaterial3D" id="Material_Wall"]
+albedo_color = Color(0.115, 0.16, 0.17, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Material_rock"]
+albedo_color = Color(0.22, 0.28, 0.26, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="Mesh_rock"]
+material = SubResource("Material_rock")
+radius = 1.0
+height = 2.0
+radial_segments = 7
+rings = 4
+
+[sub_resource type="BoxMesh" id="Mesh_Shelf"]
+material = SubResource("Material_Shelf")
+size = Vector3(120, 20, 260)
+
+[sub_resource type="BoxShape3D" id="Shape_Shelf"]
+size = Vector3(120, 20, 260)
+
+[sub_resource type="BoxMesh" id="Mesh_TrenchWall"]
+material = SubResource("Material_Wall")
+size = Vector3(48, 300, 360)
+
+[sub_resource type="BoxShape3D" id="Shape_TrenchWall"]
+size = Vector3(48, 300, 360)
+
+[sub_resource type="BoxMesh" id="Mesh_CatchFloor"]
+material = SubResource("Material_Wall")
+size = Vector3(320, 25, 370)
+
+[sub_resource type="BoxShape3D" id="Shape_CatchFloor"]
+size = Vector3(320, 25, 370)
+
+[node name="Trench" type="Node3D"]
+
+[node name="DiveStart" type="Marker3D" parent="."]
+position = Vector3(-60, -8, 90)
+
+[node name="DescentGate" type="Marker3D" parent="."]
+position = Vector3(-60, -475, 90)
+
+[node name="ReturnMarker" type="Marker3D" parent="."]
+position = Vector3(-90, -455, 110)
+
+[node name="DropLip" type="Marker3D" parent="."]
+position = Vector3(-60, -490, -100)
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material_surface")
+mesh = SubResource("Mesh_surface")
+cast_shadow = 0
+
+[node name="Shelf" type="StaticBody3D" parent="."]
+position = Vector3(-60, -510, 30)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Shelf"]
+mesh = SubResource("Mesh_Shelf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Shelf"]
+shape = SubResource("Shape_Shelf")
+
+[node name="TrenchWall" type="StaticBody3D" parent="."]
+position = Vector3(24, -485, 15)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="TrenchWall"]
+mesh = SubResource("Mesh_TrenchWall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrenchWall"]
+shape = SubResource("Shape_TrenchWall")
+
+[node name="CatchFloor" type="StaticBody3D" parent="."]
+position = Vector3(-160, -657.5, -249)
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CatchFloor"]
+mesh = SubResource("Mesh_CatchFloor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CatchFloor"]
+shape = SubResource("Shape_CatchFloor")
+
+[node name="StoneScatter" type="Node3D" parent="."]
+
+[node name="RidgeNorth" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-9, -494, 72)
+rotation_degrees = Vector3(12, 27, 19)
+scale = Vector3(18, 12, 33)
+mesh = SubResource("Mesh_rock")
+
+[node name="RidgeSouth" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-5, -490, -35)
+rotation_degrees = Vector3(-8, -4, -12)
+scale = Vector3(14, 16, 58)
+mesh = SubResource("Mesh_rock")
+
+[node name="LipRock01" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-20, -499, -98)
+rotation_degrees = Vector3(11, -9, 7)
+scale = Vector3(17, 8, 11)
+mesh = SubResource("Mesh_rock")
+
+[node name="LipRock02" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-59, -503, -103)
+rotation_degrees = Vector3(4, 2, -4)
+scale = Vector3(26, 9, 10)
+mesh = SubResource("Mesh_rock")
+
+[node name="LipRock03" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-99, -501, -98)
+rotation_degrees = Vector3(18, -15, -10)
+scale = Vector3(17, 11, 8)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock01" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-76, -499, 49)
+rotation_degrees = Vector3(5, 32, 7)
+scale = Vector3(5, 2, 10)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock02" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-99, -499, 20)
+rotation_degrees = Vector3(12, 42, -2)
+scale = Vector3(9, 3, 7)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock03" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-41, -499, 46)
+rotation_degrees = Vector3(18, 9, 8)
+scale = Vector3(4, 2, 6)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock04" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-88, -499, 96)
+rotation_degrees = Vector3(3, -9, 12)
+scale = Vector3(7, 3, 4)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock05" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-25, -499, 124)
+rotation_degrees = Vector3(-6, -21, 2)
+scale = Vector3(17, 4, 9)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock06" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-104, -500, -64)
+rotation_degrees = Vector3(5, 23, -5)
+scale = Vector3(6, 3, 8)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock07" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-74, -499, -42)
+rotation_degrees = Vector3(6, 54, -12)
+scale = Vector3(5, 2, 5)
+mesh = SubResource("Mesh_rock")
+
+[node name="ShelfRock08" type="MeshInstance3D" parent="StoneScatter"]
+position = Vector3(-35, -500, -37)
+rotation_degrees = Vector3(-8, -14, 5)
+scale = Vector3(9, 4, 5)
+mesh = SubResource("Mesh_rock")

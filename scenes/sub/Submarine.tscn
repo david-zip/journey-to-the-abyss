@@ -1,0 +1,624 @@
+[gd_scene load_steps=60 format=3]
+
+[ext_resource type="Script" path="res://scenes/sub/vessel.gd" id="1_vessel"]
+[ext_resource type="Script" path="res://scenes/sub/cabin.gd" id="2_cabin"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Hull"]
+albedo_color = Color(0.22, 0.26, 0.25, 1)
+roughness = 0.72
+metallic = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Mat_Frame"]
+albedo_color = Color(0.32, 0.34, 0.27, 1)
+roughness = 0.58
+metallic = 0.35
+
+[sub_resource type="StandardMaterial3D" id="Mat_Deck"]
+albedo_color = Color(0.15, 0.18, 0.17, 1)
+roughness = 0.82
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
+albedo_color = Color(0.075, 0.093, 0.086, 1)
+roughness = 0.72
+metallic = 0.21
+
+[sub_resource type="StandardMaterial3D" id="Mat_Seat"]
+albedo_color = Color(0.25, 0.18, 0.12, 1)
+roughness = 0.91
+metallic = 0.05
+
+[sub_resource type="StandardMaterial3D" id="Mat_Brass"]
+albedo_color = Color(0.54, 0.39, 0.19, 1)
+roughness = 0.48
+metallic = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rubber"]
+albedo_color = Color(0.051, 0.060, 0.053, 1)
+roughness = 0.85
+metallic = 0.03
+
+[sub_resource type="StandardMaterial3D" id="Mat_Red"]
+albedo_color = Color(0.5, 0.19, 0.11, 1)
+roughness = 0.75
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lamp"]
+albedo_color = Color(0.83, 0.63, 0.35, 1)
+roughness = 0.65
+metallic = 0.1
+emission_enabled = true
+emission = Color(0.8, 0.49, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Screen"]
+albedo_color = Color(0.026, 0.095, 0.067, 1)
+roughness = 0.58
+metallic = 0
+emission_enabled = true
+emission = Color(0.025, 0.085, 0.060, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_Deck"]
+material = SubResource("Mat_Deck")
+size = Vector3(2.960, 0.160, 5.820)
+
+[sub_resource type="BoxMesh" id="Mesh_Overhead"]
+material = SubResource("Mat_Hull")
+size = Vector3(2.960, 0.160, 5.820)
+
+[sub_resource type="BoxMesh" id="Mesh_AftBulkhead"]
+material = SubResource("Mat_Hull")
+size = Vector3(2.960, 2.200, 0.160)
+
+[sub_resource type="BoxMesh" id="Mesh_BowSill"]
+material = SubResource("Mat_Hull")
+size = Vector3(2.960, 0.680, 0.180)
+
+[sub_resource type="BoxMesh" id="Mesh_BowHeader"]
+material = SubResource("Mat_Hull")
+size = Vector3(2.960, 0.260, 0.180)
+
+[sub_resource type="BoxMesh" id="Mesh_BowLeftFrame"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.290, 1.190, 0.180)
+
+[sub_resource type="BoxMesh" id="Mesh_BowRightFrame"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.290, 1.190, 0.180)
+
+[sub_resource type="BoxMesh" id="Mesh_BowCenterFrame"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.075, 1.190, 0.160)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftAftWall"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 2.200, 3.520)
+
+[sub_resource type="BoxMesh" id="Mesh_RightAftWall"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 2.200, 3.520)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftSill"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 0.900, 2.020)
+
+[sub_resource type="BoxMesh" id="Mesh_RightSill"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 0.900, 2.020)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftHeader"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 0.250, 2.020)
+
+[sub_resource type="BoxMesh" id="Mesh_RightHeader"]
+material = SubResource("Mat_Hull")
+size = Vector3(0.150, 0.250, 2.020)
+
+[sub_resource type="BoxMesh" id="Mesh_Console"]
+material = SubResource("Mat_Dark")
+size = Vector3(2.360, 0.530, 0.560)
+
+[sub_resource type="BoxMesh" id="Mesh_SeatFoot"]
+material = SubResource("Mat_Dark")
+size = Vector3(0.500, 0.420, 0.480)
+
+[sub_resource type="BoxMesh" id="Mesh_SeatCushion"]
+material = SubResource("Mat_Seat")
+size = Vector3(0.550, 0.130, 0.540)
+
+[sub_resource type="BoxMesh" id="Mesh_SeatBack"]
+material = SubResource("Mat_Seat")
+size = Vector3(0.540, 0.670, 0.130)
+
+[sub_resource type="BoxMesh" id="Mesh_AftLocker"]
+material = SubResource("Mat_Dark")
+size = Vector3(0.420, 1.660, 1.060)
+
+[sub_resource type="BoxMesh" id="Mesh_BatteryCabinet"]
+material = SubResource("Mat_Dark")
+size = Vector3(0.390, 1.130, 0.900)
+
+[sub_resource type="BoxMesh" id="Mesh_ConsoleLip"]
+material = SubResource("Mat_Frame")
+size = Vector3(2.340, 0.070, 0.500)
+
+[sub_resource type="BoxMesh" id="Mesh_DepthHousing"]
+material = SubResource("Mat_Brass")
+size = Vector3(0.660, 0.290, 0.130)
+
+[sub_resource type="BoxMesh" id="Mesh_DepthGlass"]
+material = SubResource("Mat_Screen")
+size = Vector3(0.600, 0.230, 0.020)
+
+[sub_resource type="BoxMesh" id="Mesh_CRTBezel"]
+material = SubResource("Mat_Rubber")
+size = Vector3(0.480, 0.330, 0.180)
+
+[sub_resource type="BoxMesh" id="Mesh_CRTGlass"]
+material = SubResource("Mat_Screen")
+size = Vector3(0.380, 0.240, 0.024)
+
+[sub_resource type="BoxMesh" id="Mesh_SeatHandle"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.460, 0.060, 0.120)
+
+[sub_resource type="BoxMesh" id="Mesh_HatchRim"]
+material = SubResource("Mat_Frame")
+size = Vector3(1.020, 1.780, 0.130)
+
+[sub_resource type="BoxMesh" id="Mesh_Hatch"]
+material = SubResource("Mat_Dark")
+size = Vector3(0.890, 1.620, 0.060)
+
+[sub_resource type="BoxMesh" id="Mesh_HatchLatch"]
+material = SubResource("Mat_Brass")
+size = Vector3(0.220, 0.100, 0.120)
+
+[sub_resource type="BoxMesh" id="Mesh_AftStrip"]
+material = SubResource("Mat_Lamp")
+size = Vector3(0.700, 0.050, 0.120)
+
+[sub_resource type="BoxMesh" id="Mesh_ConsoleStrip"]
+material = SubResource("Mat_Lamp")
+size = Vector3(0.820, 0.050, 0.120)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftRib"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.150, 2.120, 0.090)
+
+[sub_resource type="BoxMesh" id="Mesh_RightRib"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.150, 2.120, 0.090)
+
+[sub_resource type="BoxMesh" id="Mesh_DeckRunner"]
+material = SubResource("Mat_Rubber")
+size = Vector3(0.450, 0.018, 4.450)
+
+[sub_resource type="BoxMesh" id="Mesh_AheadGate"]
+material = SubResource("Mat_Rubber")
+size = Vector3(0.170, 0.030, 0.250)
+
+[sub_resource type="BoxMesh" id="Mesh_VerticalGate"]
+material = SubResource("Mat_Rubber")
+size = Vector3(0.170, 0.030, 0.250)
+
+[sub_resource type="BoxMesh" id="Mesh_LeftSillCap"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.200, 0.050, 2.050)
+
+[sub_resource type="BoxMesh" id="Mesh_RightSillCap"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.200, 0.050, 2.050)
+
+[sub_resource type="BoxMesh" id="Mesh_AheadShaft"]
+material = SubResource("Mat_Brass")
+size = Vector3(0.035, 0.150, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_AheadGrip"]
+material = SubResource("Mat_Red")
+size = Vector3(0.083, 0.047, 0.046)
+
+[sub_resource type="BoxMesh" id="Mesh_VerticalShaft"]
+material = SubResource("Mat_Brass")
+size = Vector3(0.035, 0.150, 0.035)
+
+[sub_resource type="BoxMesh" id="Mesh_VerticalGrip"]
+material = SubResource("Mat_Frame")
+size = Vector3(0.083, 0.047, 0.046)
+
+[sub_resource type="BoxShape3D" id="Shape_hull"]
+size = Vector3(2.96, 2.78, 5.82)
+
+[sub_resource type="CapsuleShape3D" id="Shape_walker"]
+radius = 0.23
+height = 1.58
+
+[sub_resource type="StyleBoxFlat" id="Style_readouts"]
+bg_color = Color(0.029, 0.047, 0.046, 0.96)
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43, 0.48, 0.30, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_controls"]
+bg_color = Color(0.024, 0.035, 0.034, 0.9)
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+
+[sub_resource type="SystemFont" id="Font_readouts"]
+font_names = PackedStringArray("Consolas", "monospace")
+font_weight = 600
+
+[node name="Submarine" type="CharacterBody3D"]
+position = Vector3(0, -8, 0)
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_vessel")
+
+[node name="ExteriorShape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_hull")
+
+[node name="Cabin" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_cabin")
+
+[node name="WalkProxy" type="Node3D" parent="Cabin"]
+unique_name_in_owner = true
+top_level = true
+
+[node name="Walker" type="CharacterBody3D" parent="Cabin/WalkProxy"]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 4
+motion_mode = 1
+safe_margin = 0.001
+
+[node name="WalkCapsule" type="CollisionShape3D" parent="Cabin/WalkProxy/Walker"]
+unique_name_in_owner = true
+position = Vector3(0, 0.81, 0)
+shape = SubResource("Shape_walker")
+
+[node name="WalkSpawn" type="Marker3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(0.32, -1.0, -0.36)
+
+[node name="SeatExit" type="Marker3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(0.34, -1.0, -0.98)
+
+[node name="SeatView" type="Marker3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(-0.55, 0.28, -1.17)
+
+[node name="PilotCamera" type="Camera3D" parent="Cabin"]
+unique_name_in_owner = true
+current = true
+fov = 78.0
+near = 0.035
+far = 900.0
+
+[node name="CabinShell" type="Node3D" parent="Cabin"]
+unique_name_in_owner = true
+
+[node name="Deck" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, -1.080, 0.000)
+layers = 2
+mesh = SubResource("Mesh_Deck")
+
+[node name="Overhead" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, 1.180, 0.000)
+layers = 2
+mesh = SubResource("Mesh_Overhead")
+
+[node name="AftBulkhead" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, 0.100, 2.830)
+layers = 2
+mesh = SubResource("Mesh_AftBulkhead")
+
+[node name="BowSill" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, -0.660, -2.810)
+layers = 2
+mesh = SubResource("Mesh_BowSill")
+
+[node name="BowHeader" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, 1.000, -2.810)
+layers = 2
+mesh = SubResource("Mesh_BowHeader")
+
+[node name="BowLeftFrame" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-1.310, 0.275, -2.810)
+layers = 2
+mesh = SubResource("Mesh_BowLeftFrame")
+
+[node name="BowRightFrame" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(1.310, 0.275, -2.810)
+layers = 2
+mesh = SubResource("Mesh_BowRightFrame")
+
+[node name="BowCenterFrame" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, 0.275, -2.810)
+layers = 2
+mesh = SubResource("Mesh_BowCenterFrame")
+
+[node name="LeftAftWall" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-1.415, 0.100, 1.040)
+layers = 2
+mesh = SubResource("Mesh_LeftAftWall")
+
+[node name="RightAftWall" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(1.415, 0.100, 1.040)
+layers = 2
+mesh = SubResource("Mesh_RightAftWall")
+
+[node name="LeftSill" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-1.415, -0.550, -1.790)
+layers = 2
+mesh = SubResource("Mesh_LeftSill")
+
+[node name="RightSill" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(1.415, -0.550, -1.790)
+layers = 2
+mesh = SubResource("Mesh_RightSill")
+
+[node name="LeftHeader" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-1.415, 1.000, -1.790)
+layers = 2
+mesh = SubResource("Mesh_LeftHeader")
+
+[node name="RightHeader" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(1.415, 1.000, -1.790)
+layers = 2
+mesh = SubResource("Mesh_RightHeader")
+
+[node name="Console" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(0.000, -0.680, -2.270)
+layers = 2
+mesh = SubResource("Mesh_Console")
+
+[node name="SeatFoot" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-0.550, -0.770, -1.180)
+layers = 2
+mesh = SubResource("Mesh_SeatFoot")
+
+[node name="SeatCushion" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-0.550, -0.520, -1.180)
+layers = 2
+mesh = SubResource("Mesh_SeatCushion")
+
+[node name="SeatBack" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-0.550, -0.240, -0.910)
+layers = 2
+mesh = SubResource("Mesh_SeatBack")
+
+[node name="AftLocker" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(-1.090, -0.170, 1.940)
+layers = 2
+mesh = SubResource("Mesh_AftLocker")
+
+[node name="BatteryCabinet" type="MeshInstance3D" parent="Cabin/CabinShell"]
+position = Vector3(1.110, -0.430, 1.840)
+layers = 2
+mesh = SubResource("Mesh_BatteryCabinet")
+
+[node name="Trim" type="Node3D" parent="Cabin"]
+
+[node name="ConsoleLip" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.000, -0.390, -2.290)
+layers = 2
+mesh = SubResource("Mesh_ConsoleLip")
+
+[node name="DepthHousing" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-0.610, -0.250, -2.330)
+layers = 2
+mesh = SubResource("Mesh_DepthHousing")
+
+[node name="DepthGlass" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-0.610, -0.250, -2.255)
+layers = 2
+mesh = SubResource("Mesh_DepthGlass")
+
+[node name="CRTBezel" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.640, -0.210, -2.280)
+layers = 2
+mesh = SubResource("Mesh_CRTBezel")
+
+[node name="CRTGlass" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.640, -0.210, -2.178)
+layers = 2
+mesh = SubResource("Mesh_CRTGlass")
+
+[node name="SeatHandle" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-0.550, 0.130, -0.840)
+layers = 2
+mesh = SubResource("Mesh_SeatHandle")
+
+[node name="HatchRim" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.000, -0.060, 2.720)
+layers = 2
+mesh = SubResource("Mesh_HatchRim")
+
+[node name="Hatch" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.000, -0.060, 2.640)
+layers = 2
+mesh = SubResource("Mesh_Hatch")
+
+[node name="HatchLatch" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.280, -0.010, 2.550)
+layers = 2
+mesh = SubResource("Mesh_HatchLatch")
+
+[node name="AftStrip" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.000, 1.060, 1.510)
+layers = 2
+mesh = SubResource("Mesh_AftStrip")
+
+[node name="ConsoleStrip" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-0.380, 1.060, -1.670)
+layers = 2
+mesh = SubResource("Mesh_ConsoleStrip")
+
+[node name="LeftRib" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-1.320, 0.070, -0.680)
+layers = 2
+mesh = SubResource("Mesh_LeftRib")
+
+[node name="RightRib" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(1.320, 0.070, -0.680)
+layers = 2
+mesh = SubResource("Mesh_RightRib")
+
+[node name="DeckRunner" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.450, -0.985, 0.150)
+layers = 2
+mesh = SubResource("Mesh_DeckRunner")
+
+[node name="AheadGate" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-0.120, -0.340, -2.240)
+layers = 2
+mesh = SubResource("Mesh_AheadGate")
+
+[node name="VerticalGate" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(0.140, -0.340, -2.240)
+layers = 2
+mesh = SubResource("Mesh_VerticalGate")
+
+[node name="LeftSillCap" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(-1.400, -0.100, -1.780)
+layers = 2
+mesh = SubResource("Mesh_LeftSillCap")
+
+[node name="RightSillCap" type="MeshInstance3D" parent="Cabin/Trim"]
+position = Vector3(1.400, -0.100, -1.780)
+layers = 2
+mesh = SubResource("Mesh_RightSillCap")
+
+[node name="AheadLever" type="Node3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(-0.12, -0.33, -2.24)
+
+[node name="VerticalLever" type="Node3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(0.14, -0.33, -2.24)
+
+[node name="AheadShaft" type="MeshInstance3D" parent="Cabin/AheadLever"]
+position = Vector3(0.000, 0.070, 0.000)
+layers = 2
+mesh = SubResource("Mesh_AheadShaft")
+
+[node name="AheadGrip" type="MeshInstance3D" parent="Cabin/AheadLever"]
+position = Vector3(0.000, 0.150, 0.000)
+layers = 2
+mesh = SubResource("Mesh_AheadGrip")
+
+[node name="VerticalShaft" type="MeshInstance3D" parent="Cabin/VerticalLever"]
+position = Vector3(0.000, 0.070, 0.000)
+layers = 2
+mesh = SubResource("Mesh_VerticalShaft")
+
+[node name="VerticalGrip" type="MeshInstance3D" parent="Cabin/VerticalLever"]
+position = Vector3(0.000, 0.150, 0.000)
+layers = 2
+mesh = SubResource("Mesh_VerticalGrip")
+
+[node name="DepthReadout" type="Label3D" parent="Cabin"]
+unique_name_in_owner = true
+position = Vector3(-0.61, -0.249, -2.24)
+layers = 2
+pixel_size = 0.006
+modulate = Color(0.64, 0.82, 0.49, 1)
+outline_size = 0
+text = "0008 m"
+font = SubResource("Font_readouts")
+font_size = 15
+
+[node name="ForeLight" type="OmniLight3D" parent="Cabin"]
+position = Vector3(-0.28, 1.01, -1.60)
+light_color = Color(1, 0.80, 0.55, 1)
+light_energy = 1.10
+light_cull_mask = 2
+omni_range = 4.6
+
+[node name="AftLight" type="OmniLight3D" parent="Cabin"]
+position = Vector3(0, 0.98, 1.48)
+light_color = Color(0.82, 0.86, 0.73, 1)
+light_energy = 0.52
+light_cull_mask = 2
+omni_range = 4.1
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Layout" type="MarginContainer" parent="Hud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -100.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Stack" type="VBoxContainer" parent="Hud/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 2
+
+[node name="Readouts" type="PanelContainer" parent="Hud/Layout/Stack"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_readouts")
+
+[node name="Values" type="HBoxContainer" parent="Hud/Layout/Stack/Readouts"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="DepthHud" type="Label" parent="Hud/Layout/Stack/Readouts/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.69, 1)
+theme_override_fonts/font = SubResource("Font_readouts")
+theme_override_font_sizes/font_size = 17
+text = "DEPTH   0008.0 m"
+
+[node name="AheadHud" type="Label" parent="Hud/Layout/Stack/Readouts/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.69, 1)
+theme_override_fonts/font = SubResource("Font_readouts")
+theme_override_font_sizes/font_size = 17
+text = "THRUST   NEUTRAL"
+
+[node name="VerticalHud" type="Label" parent="Hud/Layout/Stack/Readouts/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.69, 1)
+theme_override_fonts/font = SubResource("Font_readouts")
+theme_override_font_sizes/font_size = 17
+text = "TRIM   NEUTRAL"
+
+[node name="Help" type="PanelContainer" parent="Hud/Layout/Stack"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_controls")
+
+[node name="ControlsHud" type="Label" parent="Hud/Layout/Stack/Help"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.80, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "F  Sit at controls    |    WASD  Walk    Mouse  Look"
