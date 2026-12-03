@@ -2,6 +2,8 @@
 
 ## Brief and decision status
 
+The [expedition design](EXPEDITION_DESIGN.md) owns the agreed four-floor progression and records how it differs from the current build. This plan describes the first playable slice, including its original scope, scene contracts, tuning proposals and milestone acceptance.
+
 **Agreed scope.** A Windows desktop, first-person submarine horror game set at night in the 1980s at the Mariana Trench. Begin just submerged, descend through open water, explore one shelf and a large wreck, and see the trench continue below. One original creature reacts to local evidence. A powered vessel can hover. A discharged vessel sinks while the player can still walk around and use an independent torch. Build with simple geometry, physically coherent lighting and motion, and placeholder sound first. A quiet successful dive is possible. Defer story, the playable science boat and refitting, broader onboard management, exterior player traversal, combat, hull damage simulation and further playable regions.
 
 **Verified starting point on 2026-12-02.** The planning pass started with a clean single worktree on `main`, commit `6af0fbf`. `project.godot` targets Godot 4.7, Forward+, Windows D3D12 and Jolt. The local console binary reported `4.7.2.stable.official.ed1daf0bf`. The checkout had a title-only README and no scenes, scripts, main scene or export preset. Godot MCP was unavailable in this session. The standard local export template directory was empty. No gameplay checks have run against this baseline. Implement in typed GDScript.
