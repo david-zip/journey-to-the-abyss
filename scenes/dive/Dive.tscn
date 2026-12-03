@@ -1,15 +1,24 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/dive/dive.gd" id="1_dive"]
 [ext_resource type="PackedScene" path="res://scenes/sub/Submarine.tscn" id="2_sub"]
 [ext_resource type="PackedScene" path="res://scenes/trench/Trench.tscn" id="3_trench"]
 [ext_resource type="PackedScene" path="res://scenes/wreck/Wreck.tscn" id="4_wreck"]
 [ext_resource type="PackedScene" path="res://scenes/creature/Creature.tscn" id="5_creature"]
+[ext_resource type="Shader" path="res://scenes/trench/water_sky.gdshader" id="6_sky"]
+
+[sub_resource type="ShaderMaterial" id="Material_water"]
+resource_local_to_scene = true
+shader = ExtResource("6_sky")
+
+[sub_resource type="Sky" id="Sky_water"]
+resource_local_to_scene = true
+sky_material = SubResource("Material_water")
 
 [sub_resource type="Environment" id="Environment_water"]
 resource_local_to_scene = true
-background_mode = 1
-background_color = Color(0.038, 0.081, 0.114, 1)
+background_mode = 2
+sky = SubResource("Sky_water")
 ambient_light_source = 3
 ambient_light_color = Color(0.53, 0.63, 0.66, 1)
 ambient_light_energy = 0.24
@@ -17,6 +26,7 @@ reflected_light_source = 2
 fog_enabled = true
 fog_light_color = Color(0.038, 0.081, 0.114, 1)
 fog_density = 0.012
+fog_sky_affect = 0.0
 
 [node name="Dive" type="Node3D"]
 script = ExtResource("1_dive")
@@ -26,6 +36,7 @@ unique_name_in_owner = true
 environment = SubResource("Environment_water")
 
 [node name="ExteriorFill" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
 rotation_degrees = Vector3(-51, -32, 0)
 light_color = Color(0.52, 0.71, 0.80, 1)
 light_energy = 0.92

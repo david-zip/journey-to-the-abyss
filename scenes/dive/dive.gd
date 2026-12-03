@@ -4,11 +4,18 @@ extends Node3D
 @onready var vessel: PrototypeVessel = %Submarine
 @onready var _environment: Environment = %WaterEnvironment.environment
 @onready var _surface: MeshInstance3D = %Trench.get_node("Surface")
+@onready var _exterior_fill: DirectionalLight3D = %ExteriorFill
 @onready var survey_plate: Marker3D = $Wreck/SurveyPlate
 @onready var return_marker: Marker3D = %Trench.get_node("ReturnMarker")
 
-const SURFACE_WATER := Color(0.038, 0.081, 0.114)
-const DEEP_WATER := Color(0.022, 0.046, 0.064)
+# Open water just under the surface, by view direction, and the dark it all fades into.
+const WATER_UP := Color(0.045, 0.095, 0.132)
+const WATER_LEVEL := Color(0.024, 0.054, 0.078)
+const WATER_DOWN := Color(0.007, 0.017, 0.026)
+const WATER_DEEP := Color(0.0025, 0.0055, 0.0085)
+const SUNLIT_FILL := 0.92
+var creaks := 0
+var _last_depth := 0.0
 var survey_time := 0.0
 var return_time := 0.0
 var survey_recorded := false
@@ -40,6 +47,7 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		_setup_failure_fixture(_scenario())
 	_setup_route_display()
+	_last_depth = vessel.get_depth()
 	_update_water()
 
 
@@ -55,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	if not outcome.is_empty():
 		return
 	perception.step()
+	_step_creak()
 	if not vessel.online:
 		_route.text = ""
 		var tuning := vessel.tuning
@@ -211,11 +220,34 @@ func _setup_failure_fixture(scenario: String) -> void:
 
 
 func _update_water() -> void:
-	var fade_depth := vessel.tuning.surface_fade_depth
-	var water := SURFACE_WATER.lerp(DEEP_WATER, smoothstep(8.0, fade_depth, vessel.get_depth()))
-	_environment.background_color = water
-	_environment.fog_light_color = water
+	var tuning := vessel.tuning
+	var depth := vessel.get_depth()
+	var daylight := pow(1.0 - clampf((depth - 8.0) / (tuning.water_dark_depth - 8.0), 0.0, 1.0), 1.5)
+	var up := WATER_DEEP.lerp(WATER_UP, daylight)
+	var level := WATER_DEEP.lerp(WATER_LEVEL, daylight)
+	var down := WATER_DEEP.lerp(WATER_DOWN, daylight)
+	var sky_material := _environment.sky.sky_material as ShaderMaterial
+	sky_material.set_shader_parameter(&"up_color", up)
+	sky_material.set_shader_parameter(&"level_color", level)
+	sky_material.set_shader_parameter(&"down_color", down)
+	# Distant terrain is only ever seen below the horizon, so it fogs to the downward colour.
+	_environment.fog_light_color = down
 	_environment.ambient_light_energy = 0.24 if vessel.online else 0.075
+	# Exterior materials ignore ambient light, so this fill is all the natural light they get.
+	var sunlight := SUNLIT_FILL * (1.0 - smoothstep(8.0, tuning.surface_fade_depth, depth))
+	var shelf := tuning.shelf_light_energy * smoothstep(tuning.shelf_light_start_depth, tuning.shelf_light_full_depth, depth)
+	_exterior_fill.light_energy = sunlight + shelf
 	var surface_material := _surface.material_override as ShaderMaterial
-	surface_material.set_shader_parameter(&"fade_depth", fade_depth)
-	surface_material.set_shader_parameter(&"water_color", water)
+	surface_material.set_shader_parameter(&"fade_depth", tuning.surface_fade_depth)
+	surface_material.set_shader_parameter(&"up_color", up)
+	surface_material.set_shader_parameter(&"level_color", level)
+
+
+## One unprompted hull creak in the long empty stretch, on the way down.
+func _step_creak() -> void:
+	var depth := vessel.get_depth()
+	var mark := vessel.tuning.hull_creak_depth
+	if creaks == 0 and _last_depth < mark and depth >= mark and depth - _last_depth < 1.0:
+		creaks += 1
+		vessel.audio.creak()
+	_last_depth = depth

@@ -1,36 +1,43 @@
 [gd_scene load_steps=108 format=3]
 
 [sub_resource type="StandardMaterial3D" id="Mat_hull"]
+disable_ambient_light = true
 albedo_color = Color(0.2, 0.27, 0.27, 1)
 metallic = 0.3
 roughness = 0.78
 
 [sub_resource type="StandardMaterial3D" id="Mat_rib"]
+disable_ambient_light = true
 albedo_color = Color(0.33, 0.23, 0.15, 1)
 metallic = 0.2
 roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="Mat_torn"]
+disable_ambient_light = true
 albedo_color = Color(0.44, 0.24, 0.13, 1)
 metallic = 0.2
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="Mat_void"]
+disable_ambient_light = true
 albedo_color = Color(0.025, 0.03, 0.03, 1)
 metallic = 0
 roughness = 1
 
 [sub_resource type="StandardMaterial3D" id="Mat_rock"]
+disable_ambient_light = true
 albedo_color = Color(0.17, 0.21, 0.2, 1)
 metallic = 0
 roughness = 1
 
 [sub_resource type="StandardMaterial3D" id="Mat_plate"]
+disable_ambient_light = true
 albedo_color = Color(0.76, 0.73, 0.58, 1)
 metallic = 0.1
 roughness = 0.65
 
 [sub_resource type="StandardMaterial3D" id="Mat_mark"]
+disable_ambient_light = true
 albedo_color = Color(0.8, 0.34, 0.1, 1)
 metallic = 0.1
 roughness = 0.7

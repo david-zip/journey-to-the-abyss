@@ -3,6 +3,8 @@ extends Node3D
 
 signal transmitted(pulse: Dictionary)
 signal heard(pulse: Dictionary)
+## The first mark of the displayed pulse has come back.
+signal returned(echo: Dictionary)
 
 const EXTERIOR := 1
 const WAVE_SPEED := 400.0
@@ -16,10 +18,12 @@ var aim := Vector2.ZERO
 var clock := 0.0
 var deadline := 0.0
 var interval := 6.0
+var directional_range := 100.0
 var directional_cost := 0.65
 var full_sweep_cost := 1.10
 var pulse_count := 0
 var frame: Dictionary = {}
+var frame_returns := 0
 var echoes: Array[Dictionary] = []
 var listener: Node3D
 var _pending: Array[Dictionary] = []
@@ -72,10 +76,11 @@ func _try_transmit(spend: Callable) -> void:
 	var pulse := {
 		"id": pulse_count, "automatic": automatic, "full": full_sweep,
 		"time": clock, "origin": global_position, "basis": global_basis,
-		"aim": aim_direction(), "range": 160.0 if full_sweep else 120.0,
+		"aim": aim_direction(), "range": 160.0 if full_sweep else directional_range,
 		"cone_dot": cos(deg_to_rad(CONE_DEGREES)), "depth": -global_position.y,
 	}
 	frame = pulse
+	frame_returns = 0
 	echoes.clear()
 	_pending.clear()
 	_waves.append(pulse)
@@ -123,6 +128,9 @@ func _arrivals() -> void:
 	for index in range(_pending.size() - 1, -1, -1):
 		if _pending[index].time <= clock:
 			echoes.append(_pending[index])
+			frame_returns += 1
+			if frame_returns == 1:
+				returned.emit(_pending[index])
 			_pending.remove_at(index)
 	for index in range(echoes.size() - 1, -1, -1):
 		if clock - echoes[index].time >= PERSISTENCE:

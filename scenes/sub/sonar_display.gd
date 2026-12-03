@@ -39,6 +39,13 @@ func _draw() -> void:
 	var forward: Vector3 = -sonar.frame.basis.z
 	var heading := fposmod(rad_to_deg(atan2(forward.x, -forward.z)), 360.0)
 	draw_string(font, Vector2(12, size.y - 9), "SHOT %03.0f°  %.0fm  /  %.0fm" % [heading, sonar.frame.depth, limit], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM.lightened(0.28))
+	# A ring runs out to full range while echoes could still arrive, so an empty shot reads as sent.
+	var listening := 2.0 * limit / PrototypeSonar.WAVE_SPEED
+	var since: float = sonar.clock - sonar.frame.time
+	if sonar.powered and since < listening:
+		draw_arc(center, maxf(2.0, radius * since / listening), 0, TAU, 48, INK, 1.5, true)
+	elif sonar.powered and sonar.frame_returns == 0 and since < PrototypeSonar.PERSISTENCE:
+		draw_string(font, Vector2(size.x * 0.70, size.y - 30), "NO RETURN", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
 	var marked: Array[Vector2] = []
 	for echo in sonar.echoes:
 		var age: float = sonar.clock - echo.time
