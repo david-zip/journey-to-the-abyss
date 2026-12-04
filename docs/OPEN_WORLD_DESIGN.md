@@ -1,29 +1,29 @@
 # Open world design notes
 
-Everything discussed about the world, its look and what comes next, as of 4 December 2026.
-Build details are in [OPEN_WORLD.md](OPEN_WORLD.md); code follow-ups are in the
-[handover](OPEN_WORLD_HANDOVER.md).
+Current design for the main game, updated 4 December 2026. The [build notes](OPEN_WORLD.md)
+and [handover](OPEN_WORLD_HANDOVER.md) describe the existing blockout. The original F5
+slice and the separate expedition blockout are still useful references.
 
 Status words used below:
 
 - **Decided:** the project owner asked for it or agreed to it.
-- **Proposed:** suggested by Claude Code and not explicitly confirmed. The owner has said
-  they are happy with the build overall; that does not settle these.
+- **Proposed:** a working suggestion for discussion or playtest.
 - **Open:** still to be decided.
 
 ## Setting and pitch
 
-A first-person submarine horror and exploration game set in the 1980s. A research ship
-floats above the start. Something keeps causing ships to sink. Research reached into a
-cavern across a deep chasm, built a base there, and found things that are changing the
-life around them. A monster lives in the chasm, with ruins far beneath it. The horror is
-original and **eldritch, not alien**.
+A first-person submarine horror and exploration game set in the 1980s. The research ship
+holds position over the shallow reef. Ships investigating the chasm have vanished or
+broken apart while surveying above it, so the crew keeps its distance and sends the sub.
+Across the chasm, a cavern leads to an abandoned research base. Far below the crossing,
+an eldritch temple has been calling the leviathan since before the base existed. The
+research expedition follows evidence of the sinkings from the shallows to the temple.
 
 ## Where this differs from the earlier documents
 
-[EXPEDITION_DESIGN.md](EXPEDITION_DESIGN.md) and [PROTOTYPE_PLAN.md](PROTOTYPE_PLAN.md)
-were not rewritten. The open world departs from them as follows, and the planning pass
-needs to reconcile them.
+Use this plan for the main game's layout and progression. [EXPEDITION_DESIGN.md](EXPEDITION_DESIGN.md)
+records the earlier route and station design. [PROTOTYPE_PLAN.md](PROTOTYPE_PLAN.md)
+describes the F5 slice and its scene contracts.
 
 | Earlier | Now | Status |
 |---|---|---|
@@ -31,15 +31,57 @@ needs to reconcile them.
 | Night at the Mariana Trench | Sunlit, colourful coral shallows at the start | Decided for the look; time of day and named location are open |
 | Connected corridor-like areas | A broad open world | Decided |
 | Wreck inside a cavern | Great wreck in the open in front of an overhang; cavern behind it | Decided |
-| Optional wrecked transport sub on the way to a deep forest | A working two-person mini-sub with supplies waits in the cave mouth | Decided |
-| Deep forest at about 2,000 m with the base hidden in it | Cavern, shaft, then a base chamber at 628 m | Decided that the cavern leads to the base; depth open; fate of the deep forest open |
+| A working mini-sub at the cave mouth in the open-world blockout | A destroyed mini-sub is an optional wreck. The player uses the same upgradeable sub throughout. | Decided |
+| Separate deep forest and base at about 2,000 m | The forest is part of the cavern on the approach to the base, which stays at 628 m. | Decided |
 | Small base with one airlock, crew corridor, service wing, survey room | Large 22-room base for exploration | Decided; how the old station loop maps onto it is open |
+| Wreck chart marks only the base | The great wreck holds an old chart of the cavern that helps the player navigate to the base. The base holds the chart to the final temple. | Decided |
+| Earlier deep ruins concept and isolated ruin fragments in the cavern | The cavern contains fragments. The final site is a large explorable temple below the chasm, with the human hybrids confined to it. | Decided |
 
-Not revisited in this round, so still standing until changed: four-floor progression,
-three expeditions with the research ship between them, cockpit charts as the way to
-navigate, ruins near 3,500 m below the crossing, a leviathan of about 90 m that is heard
-more than seen, the angler drawn by the station generator, the old metal diving suit with
-its own oxygen, and the log-and-survey chart puzzle.
+The continuous open world replaces the older four-floor route. The three expeditions
+still provide the progression. The temple remains a working target of about 3,500 m
+below the crossing. The roughly 90 m leviathan, the generator attracting the angler,
+the old metal diving suit with its own oxygen, and the log-and-survey chart puzzle
+remain design references. Fit the base visit to the current room layout before building it.
+
+## Expedition progression and salvage
+
+**Decided:** The player keeps the same sub throughout the game. The engineer aboard
+the research ship installs recovered hardware. The player has to recover it in the
+world, bring it aboard their sub, and transport it back to the ship.
+
+| Expedition | Main discoveries and progression |
+|---|---|
+| 1. The great wreck and engine salvage | Explore the wreck's interior for an old cavern chart and loot. The engineer uses estimates from failed expeditions to point the player toward a separate engine salvage site. Return with the chart and hardware. The refit makes long descents and climbs easier to sustain and improves cruising efficiency for the trip to the base. |
+| 2. The research base | Use the cave chart to find the base in the same sub. Recover the chart to the final temple and bring the deep-dive power upgrade back to the research ship for installation. A higher-capacity battery recovered at the lab is the working choice. |
+| 3. The abyss | With the upgraded engine, deep-dive power upgrade and temple chart, return to the chasm and descend toward the temple. Plan for enough power to make a return trip. The story prevents the return. |
+
+- **Optional salvage:** Scatter fitting rewards among wrecks and outposts. Examples
+  include better sub lights and handheld lamps, hull reinforcement, quieter engine
+  components, an extra suit tank, more sonar settings, a directional hydrophone,
+  flares, and speargun ammunition. A stronger light is optional salvage.
+- **Proposed:** The lab battery pack incorporates a piece of eldritch material and
+  holds more charge than the crew's test records predict. The player gets dependable
+  extra capacity and a hint of the supernatural. The pack's origin and the form of
+  that hint are open.
+- **Open:** Exact salvage locations, cargo handling and upgrade tuning.
+
+### Sub battery and recharge
+
+- **Decided:** Use one main battery and recharge it at the research ship between
+  expeditions. Increase its capacity for the open-world route. The player should be
+  able to reach the research base, explore cavern side passages, and return to the
+  ship on one charge before recovering the deep-dive battery.
+- **Working playtest target:** Start the cavern expedition fully charged with the
+  engine refit. Use ordinary cruise, the headlight through most of the cavern and
+  occasional sonar. Include time for optional exploration and the stop at the base.
+  Aim to return to the research ship with 20–30% charge. Measure elapsed time and
+  charge at the chasm, base and ship before choosing the capacity.
+- **Proposed fallback:** Consider one optional recharge point at the research base
+  if playtesting shows the return is still too restrictive. A switchable reserve
+  battery is deferred. Ruined outposts are exploration and salvage sites.
+- The lab's deep-dive battery is a later upgrade for the abyss. The open-world scene
+  currently overrides battery capacity for the blockout, so its default runs do not
+  validate the expedition budget.
 
 ## World layout (built)
 
@@ -55,7 +97,8 @@ its own oxygen, and the log-and-survey chart puzzle.
 - Some emptiness is wanted between places, but vastness without enough of interest is a
   stated concern. **Open.**
 - Planning map: [maps/open_world_draft3.png](maps/open_world_draft3.png). Its cavern
-  drawing is an older sketch and does not match the built cave.
+  drawing and 2,000 m inset are older sketches. Use the current cavern layout and
+  628 m base for the playable route.
 
 | Depth band | Biomes |
 |---|---|
@@ -70,9 +113,16 @@ its own oxygen, and the log-and-survey chart puzzle.
 
 ### Edges
 
-The player entering the giant kelp should be made to **feel lost and eventually come
-back**, by some trick. **Decided** as intent; the trick is **open** and unbuilt. Rules for
-the other open edges are **open**.
+**Decided, unbuilt:** A specific outbound line inside the outer giant kelp starts
+disorientation and a gradual fade. At full black, keep the sub at the exact position
+and depth where the player passed out. Turn it 180 degrees, clear the old momentum,
+and preserve the forward throttle. Fade back into the same kelp without a recognizable
+landmark. A player who keeps holding W drives back the way they came without steering.
+An inbound crossing leaves the view alone. Keep enough space inside the line to explore
+the grove. The exact line and fade timing remain open.
+
+**Open:** Rules for the other edges. A radio bearing back toward the survey area after
+the chart runs out of landmarks is one proposal.
 
 ## Guiding the player
 
@@ -83,6 +133,11 @@ the other open edges are **open**.
   did not read as anything. **Decided.**
 - Sonar reaches about 100 m (160 m on Full Sweep), so landmarks alone cannot lead the
   player across the map. Forward outposts are also meant to draw them toward the story.
+- **Working chart design:** Give the player paper-style charts with depth contours,
+  bearings and recognizable landmarks. Use the live-position map for debugging. At
+  the broken cable, the chart gives a bearing, an approach depth and a feature to look
+  for on the far side. The compass, depth gauge and sonar help the player correct
+  course. Position fixes at known landmarks are a proposal for the first navigation test.
 
 ## Wrecks
 
@@ -90,21 +145,25 @@ the other open edges are **open**.
 - Older and sparser near the start, newer and denser toward the chasm. **Proposed**, built.
 - Varied types: cruisers, oil tankers, cargo ships, trawlers, large and small research
   vessels, a submarine. Not recoloured copies of one hull. **Decided.**
-- **Cause of the sinkings: open.** Ideas offered: the monster surfaces to hunt; gas bursts
-  make the water too thin to float on; a signal from the ruins disrupts instruments.
+- **Decided:** The old temple call draws the leviathan toward ships near the chasm.
+  The research base was established to investigate the losses. The pattern predates
+  the research crew. Recordings of a low sound before the attacks and damage from
+  below are proposed ways to reveal the connection.
 
 ### The great wreck
 
 A large submarine, about 1980s, big enough that the player **leaves their sub and explores
 the interior**. It lies in the open in front of the overhang, not under it. **Decided.**
-Only the outer hull is built.
+Only the outer hull is built. The player explores its interior in the diving suit,
+finds salvage, and recovers the old cavern chart.
 
 ## Overhang, mouth and cavern
 
 - Overhang: rocky, boulders, **no life**. **Decided.**
-- Mouth: **wide but not tall**, about three or four of the current sub across, large enough
-  to have brought base building equipment through. The large sub must not fit.
-  **Decided;** the owner likes the built mouth (about 45 m by 14 m).
+- Mouth: **wide but not tall**, with the built opening about 45 m by 14 m. Keep it large
+  enough for the player's sub to pass before and after its refits. **Decided.**
+- **Decided:** A destroyed mini-sub in the cavern is an optional on-foot salvage stop.
+  It holds a speargun. The built parked mini-sub placeholder represents an earlier idea.
 - Cavern: grand, varying depth, natural shapes, stalagmites, more space to explore.
   **Decided.**
 - Spaces: entrance hall (238 m), stalagmite forest (262 m), cathedral (318 m), lower
@@ -128,13 +187,16 @@ floodlights, steel frames, lift bags. **Decided.**
   **Decided.**
 - Bigger strange flora: wall mushrooms, branching kelp, giant glowing mushrooms. The
   hanging flora is liked. **Decided.**
-- At the far end: **half-plant, half-animal hybrids**, deformed, looking unable to live.
-  **Decided.**
+- **Decided:** The bioluminescent forest is part of the cavern on the approach to the
+  research base. The human–fish–plant hybrids belong at the final temple only. The
+  current cavern hybrid placeholders need revising when the creature and art passes begin.
 
 ## Research base
 
-**Decided:** large, many branching parts, good for exploration, domes connected to the
-ground, a couple of giant glass domes, dining places, kitchen, living quarters.
+**Decided:** Keep the built depth of 628 m. The base is large and branching, with domes
+connected to the ground, a couple of giant glass domes, a dining area, kitchen and crew
+quarters. Inside, the player finds the physical chart to the temple and the proposed
+battery upgrade to haul back to the research ship.
 
 Built: 22 rooms with loops on one floor, about 300 m by 190 m.
 
@@ -149,18 +211,51 @@ Built: 22 rooms with loops on one floor, about 300 m by 190 m.
 The room list, the vault's contents, the overgrown garden and the breach are **proposed**.
 No story, logs, doors, puzzle, power or flooding exists yet.
 
+The earlier [station visit design](EXPEDITION_DESIGN.md#research-base-visit) is the
+reference for the suit, dry and flooded rooms, optional power, the chart puzzle and
+the angler. The generator provides useful light and help with the chart while drawing
+the angler. After shutdown it checks the last sound location and leaves unless it finds
+a new cue. The number and placement of usable airlocks and interior routes need a
+layout review against the 22-room shell.
+
 ## Forward outposts
 
-The owner asked for more of them as placeholders. Names, places and purposes are
-**proposed**.
+**Decided:** All outposts are ruined research sites with walkable interiors. Visiting
+them is optional. Give each place traces of its former purpose or the trouble its crew
+ran into. Depending on the site, the player might find an upgrade, consumables, a log,
+or no usable salvage. No outpost rewards are required for completing the main story.
+Names, places and specific rewards are **proposed**.
 
 | Outpost | Where | Purpose |
 |---|---|---|
-| Reef relay | near the start | introduces the story |
-| Kelp station | edge of the kelp forest | recharge; first logs of things going wrong |
-| Cable station shelter | chasm edge | last stop before the crossing |
-| Wreck camp | beside the great wreck | staging before the mini-sub |
-| Listening post | mushroom grove | optional find |
+| Reef relay | near the start | early expedition traces or a log |
+| Kelp station | edge of the kelp forest | damaged survey equipment or signs of trouble |
+| Cable station shelter | chasm edge | context for the cable break and a useful landmark before the crossing |
+| Wreck camp | beside the great wreck | traces of a previous salvage attempt |
+| Listening post | mushroom grove | possible directional hydrophone salvage or old recordings |
+
+## Final temple and ending
+
+- **Decided:** The final ruins are a large eldritch temple below the chasm. The player
+  finds evidence of occult activity and the transformed remains of failed expeditions,
+  from the missing base crew back to much older voyages.
+- **Decided:** Prolonged exposure to the call causes hallucinations, compulsive
+  behaviour and eventual human–fish–plant transformation. The fungal appearance is a
+  visual reference for the growth. The short visit exposes the player to early
+  symptoms, beginning with sound. Visual hallucinations remain open.
+- **Decided:** The hybrids appear still near the entrance. Deeper in the temple they
+  begin to move, reveal that some are still alive, and act in recognizable human ways
+  while becoming aggressive toward the player. Ritual evidence and hints of lingering
+  human habits should help the player understand what became of the crew.
+- **Working speargun behaviour:** A clean head hit can kill, a torso hit can hurt or
+  stagger, and a leg hit can slow or briefly immobilize. Vary reactions while keeping
+  the effects readable. The route should also work for players who skipped the speargun.
+- **Decided:** The research ship is destroyed and contact is lost during the final
+  expedition. After the player uncovers the secret, an impact breaches the sub. It
+  floods and sinks, and the player dies in the abyss. Preserve the playable final
+  moments. The power reserve can still be sufficient for the intended climb. Drowning
+  or dwindling air drives the ending. The exact attacker, timing, and what the player
+  learns of the research ship's fate are open.
 
 ## Art direction
 
@@ -223,7 +318,8 @@ it.
 - The leviathan in the chasm, with ruins beneath it.
 - The angler around the base or deep growth.
 - Reef, kelp and deep-water life as above.
-- Cave hybrids (placeholder shapes built, no behaviour).
+- Hostile human–fish–plant hybrids at the final temple. Earlier hybrid placeholder
+  shapes are still present in the built cavern.
 - The prototype stalker exists in the F5 slice only.
 
 ## Feedback from earlier play sessions
@@ -235,20 +331,38 @@ it.
 
 ## Not built
 
-Walking outside the sub (base, great wreck), a drivable mini-sub, the larger sub, the lost
-effect in the giant kelp, edge rules, realistic reefs, more structures and flora, any
-creature behaviour, outpost functions, charts in the open world, goals, story text, power
-and oxygen budgets for these distances, saving, and finished art or audio.
+Walking outside the sub in the open world, interiors for the great wreck and outposts,
+the research-ship salvage and refit loop, the kelp turnaround, other edge rules, the
+temple and ending, open-world creature behaviour, and finished art or audio. The
+open-world scene has a live-position debug map. The player charts, goals, story text,
+power and oxygen budgets, and saving remain to be built.
 
 ## Open questions
 
-1. How do the three expeditions run in the open world, and what gates each one?
-2. Does the player get cockpit charts here, and what do they show?
-3. Base depth: keep 628 m or go toward 2,000 m?
-4. Is the deep bioluminescent forest dropped, or is it somewhere below the base?
-5. Large sub size, or a throat in the mouth, so that it cannot enter?
-6. Why are the ships sinking?
-7. Who made the ruins, and what have they done to the base crew?
-8. What does each outpost give the player?
-9. How does the giant kelp turn the player around, and what stops them elsewhere?
-10. Night or day, and is it still the Mariana Trench?
+1. Which wrecks or sites hold required and optional hardware, and how does the player
+   carry each kind of cargo from the seabed to the research ship?
+2. How much navigation help does the player chart need after a missed crossing?
+3. How do the current base rooms support the chart puzzle, flooded compartments,
+   suit oxygen and optional generator route?
+4. Who made the temple, what does the player uncover there, and what breaches the
+   sub? Which events does the player witness during the research ship's loss?
+5. What story, salvage or supplies belong in each outpost?
+6. Where is the western kelp trigger, how long does its fade take, and how do the
+   other edges turn the player back?
+7. What time of day and named location fit the sunlit opening and later expeditions?
+
+## First playtest targets
+
+- Drive the current open world from the reef to the cave and base. Judge the length
+  of empty stretches, the landmarks that draw optional detours, cave-mouth clearance
+  with the same sub, and frame-time spikes. The existing performance results are
+  script-driven. Use [the shared playtest procedure](PLAYTEST.md) for new evidence.
+- Try a chart-only crossing and deliberately miss the cavern mouth. Check whether
+  bearings and recognizable terrain let the player recover without the debug map.
+- Run the cavern round trip with the blockout battery override disabled in the battery
+  test configuration. Record charge and detour time against the target above.
+- When a test walker exists, walk the base and great wreck at human scale. Check room
+  sizes, the route back to the sub, and whether there is room to retrieve cargo.
+- When the kelp turnaround exists, hold W straight across the outbound line and keep
+  holding it through the fade. Compare position and depth before and after full black,
+  verify the 180-degree turn, and confirm the sub crosses back without another fade.
