@@ -14,7 +14,7 @@ The larger connected map is a separate scene; **F5** still runs the slice above.
 
 ## Open world
 
-The newer map is a broad seabed with mixed biomes: open `scenes/world/OpenWorld.tscn` and press **F6**. See [docs/OPEN_WORLD.md](docs/OPEN_WORLD.md).
+Open `scenes/world/OpenWorld.tscn` and press **F6** for the reef-to-base trial. Press **N** for the survey chart and **B** for the live map in debug builds. See the [launch commands and playtest routes](docs/OPEN_WORLD_TRIAL.md) and the [original blockout notes](docs/OPEN_WORLD.md).
 
 ## Controls
 
