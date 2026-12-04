@@ -222,25 +222,30 @@ func _setup_failure_fixture(scenario: String) -> void:
 func _update_water() -> void:
 	var tuning := vessel.tuning
 	var depth := vessel.get_depth()
+	var sunlight := apply_water(_environment, _surface.material_override, depth, tuning)
+	_environment.ambient_light_energy = 0.24 if vessel.online else 0.075
+	# Exterior materials ignore ambient light, so this fill is all the natural light they get.
+	var shelf := tuning.shelf_light_energy * smoothstep(tuning.shelf_light_start_depth, tuning.shelf_light_full_depth, depth)
+	_exterior_fill.light_energy = sunlight + shelf
+
+
+## Colours the water and the surface for a depth, shared with the expedition blockout.
+## Returns the exterior fill energy that daylight alone gives there.
+static func apply_water(environment: Environment, surface_material: ShaderMaterial, depth: float, tuning: PrototypeTuning) -> float:
 	var daylight := pow(1.0 - clampf((depth - 8.0) / (tuning.water_dark_depth - 8.0), 0.0, 1.0), 1.5)
 	var up := WATER_DEEP.lerp(WATER_UP, daylight)
 	var level := WATER_DEEP.lerp(WATER_LEVEL, daylight)
 	var down := WATER_DEEP.lerp(WATER_DOWN, daylight)
-	var sky_material := _environment.sky.sky_material as ShaderMaterial
+	var sky_material := environment.sky.sky_material as ShaderMaterial
 	sky_material.set_shader_parameter(&"up_color", up)
 	sky_material.set_shader_parameter(&"level_color", level)
 	sky_material.set_shader_parameter(&"down_color", down)
 	# Distant terrain is only ever seen below the horizon, so it fogs to the downward colour.
-	_environment.fog_light_color = down
-	_environment.ambient_light_energy = 0.24 if vessel.online else 0.075
-	# Exterior materials ignore ambient light, so this fill is all the natural light they get.
-	var sunlight := SUNLIT_FILL * (1.0 - smoothstep(8.0, tuning.surface_fade_depth, depth))
-	var shelf := tuning.shelf_light_energy * smoothstep(tuning.shelf_light_start_depth, tuning.shelf_light_full_depth, depth)
-	_exterior_fill.light_energy = sunlight + shelf
-	var surface_material := _surface.material_override as ShaderMaterial
+	environment.fog_light_color = down
 	surface_material.set_shader_parameter(&"fade_depth", tuning.surface_fade_depth)
 	surface_material.set_shader_parameter(&"up_color", up)
 	surface_material.set_shader_parameter(&"level_color", level)
+	return SUNLIT_FILL * (1.0 - smoothstep(8.0, tuning.surface_fade_depth, depth))
 
 
 ## One unprompted hull creak in the long empty stretch, on the way down.

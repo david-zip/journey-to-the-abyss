@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/expedition/crossing.gd" id="1_crossing"]
+
+[node name="Crossing" type="Node3D"]
+script = ExtResource("1_crossing")
+
+[node name="LeviathanVolume" type="Marker3D" parent="."]
+position = Vector3(-85, -1800, -240)
+
+[node name="RuinsSite" type="Marker3D" parent="."]
+position = Vector3(-85, -3500, -240)

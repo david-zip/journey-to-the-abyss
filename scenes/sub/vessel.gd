@@ -4,10 +4,14 @@ extends CharacterBody3D
 signal hull_contact(kind: StringName, speed: float, normal: Vector3)
 
 const DEFAULT_TUNING := preload("res://resources/PrototypeTuning.tres")
+## Physics ticks between redraws of each sonar display. 3 gives 20 Hz.
+const SCOPE_REDRAW_TICKS := 3
 const DETENT_LABELS: Array[String] = ["NEUTRAL", "SLOW", "HALF", "FULL"]
 
 @export var tuning: PrototypeTuning = DEFAULT_TUNING
 @export var surface_y := 0.0
+## Adds a compass heading to the depth readout, for routes that give bearings.
+@export var show_heading := false
 
 @onready var cabin: SubmarineCabin = %Cabin
 @onready var _depth_readout: Label3D = %DepthReadout
@@ -28,6 +32,7 @@ var boosting := false
 var sonar: PrototypeSonar
 var headlight: SpotLight3D
 var _scope: SonarDisplay
+var _display_tick := 0
 var _crt: SonarDisplay
 var _kick := Vector3.ZERO
 var _kick_age := 1.0
@@ -136,9 +141,14 @@ func _physics_process(delta: float) -> void:
 	pilot_camera.position += pilot_camera.basis.z * local_kick.z * envelope
 	_update_instruments()
 	_scope.visible = scope_visible()
-	_scope.queue_redraw()
 	_crt.vessel_online = online
-	_crt.queue_redraw()
+	# Marks fade over seconds, so a lower rate reads the same. The two displays
+	# take different ticks to keep one tick from paying for both.
+	_display_tick = (_display_tick + 1) % SCOPE_REDRAW_TICKS
+	if _display_tick == 0:
+		_scope.queue_redraw()
+	elif _display_tick == 1:
+		_crt.queue_redraw()
 	var drive := 4 if boosting else maxi(absi(longitudinal_detent), absi(vertical_detent))
 	audio.step(drive, online, oxygen / tuning.oxygen_seconds)
 
@@ -152,6 +162,9 @@ func _lose_power() -> void:
 	all_stop()
 	headlight.hide()
 	sonar.blackout()
+	_scope.queue_redraw()
+	_crt.vessel_online = false
+	_crt.queue_redraw()
 	$Cabin/ForeLight.hide()
 	$Cabin/AftLight.hide()
 	_depth_readout.hide()
@@ -187,6 +200,11 @@ func hold_heading() -> void:
 
 func get_depth() -> float:
 	return surface_y - global_position.y
+
+
+## Compass heading in degrees: 000 faces world -Z and 090 faces +X.
+func get_heading() -> float:
+	return fposmod(-rad_to_deg(global_rotation.y), 360.0)
 
 
 func get_vessel_snapshot() -> Dictionary:
@@ -328,6 +346,8 @@ func _detent_label(detent: int, positive: String, negative: String) -> String:
 func _update_instruments() -> void:
 	_depth_readout.text = "%04.0f m" % get_depth()
 	_depth_hud.text = "DEPTH   %06.1f m" % get_depth()
+	if show_heading:
+		_depth_hud.text += "   HDG %03d°" % (roundi(get_heading()) % 360)
 	_ahead_lever.rotation_degrees.x = longitudinal_detent * -14.0
 	_vertical_lever.rotation_degrees.x = vertical_detent * -14.0
 	_ahead_hud.text = "THRUST   %s" % _detent_label(longitudinal_detent, "AHEAD", "ASTERN")
