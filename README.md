@@ -4,13 +4,13 @@ A first-person submarine horror prototype for Windows. Start at 8 m, descend to 
 
 ## Launch
 
-Open `project.godot` in Godot 4.7.2 and press **F5**. To check the full route as a current scene, open `scenes/dive/Dive.tscn` and press **F6**. Open `scenes/sub/Submarine.tscn` and press **F6** for the standalone cabin and piloting scene.
+Open `project.godot` in Godot 4.7.2 and press **F5** to start the open-world reef-to-base trial. For the original trench slice, open `scenes/dive/Dive.tscn` and press **F6**. Open `scenes/sub/Submarine.tscn` and press **F6** for the standalone cabin and piloting scene.
 
 From PowerShell at the project root, set `$godot` to your Godot console executable and run `& $godot --path .`.
 
 ## Expedition blockout
 
-The larger connected map is a separate scene; **F5** still runs the slice above. Open `scenes/expedition/Expedition.tscn` and press **F6**, or run `& $godot --path . res://scenes/expedition/Expedition.tscn`. Piloting controls match the table below, plus **N** for charts and **E** to interact. Debug builds jump with **F1–F7** (surface, shelf, cliff, wreck, passage, forest, base), or append `-- --start cliff`. See the [layout](docs/EXPEDITION_BLOCKOUT.md) and [playtest record](docs/EXPEDITION_PLAYTEST.md).
+Open `scenes/expedition/Expedition.tscn` and press **F6**, or run `& $godot --path . res://scenes/expedition/Expedition.tscn`. Piloting controls match the table below, plus **N** for charts and **E** to interact. Debug builds jump with **F1–F7** (surface, shelf, cliff, wreck, passage, forest, base), or append `-- --start cliff`. See the [layout](docs/EXPEDITION_BLOCKOUT.md) and [playtest record](docs/EXPEDITION_PLAYTEST.md).
 
 ## Open world
 

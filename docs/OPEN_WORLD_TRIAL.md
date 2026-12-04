@@ -4,11 +4,11 @@
 
 ## Launch
 
-In the Godot editor, open `project.godot`, open `scenes/world/OpenWorld.tscn`, then press **F6**. **F5** launches the original trench slice. From PowerShell at the project root, use the console executable:
+In the Godot editor, open `project.godot` and press **F5** to launch the open world. To launch the original trench slice, open `scenes/dive/Dive.tscn` and press **F6**. From PowerShell at the project root, use the console executable:
 
 ```powershell
 $godot = (Get-ChildItem "$env:USERPROFILE\Downloads\Godot_v4.7.2-stable_win64.exe" -Filter '*_console.exe' | Select-Object -First 1).FullName
-& $godot --path . res://scenes/world/OpenWorld.tscn
+& $godot --path .
 ```
 
 If Godot is installed elsewhere, set `$godot` to the full path to your 4.7.2 console executable. The sub starts beside the simulated research-ship fix at 11 m. Press **F** to sit, **N** to open or close the paper chart, and **Space** to neutral both throttles before reading it. The simulation keeps running while the chart is open.
@@ -83,7 +83,7 @@ The missed-approach script went about **80 m east** of the far cable, fired a Fu
 
 ## Integration and verification
 
-The working tree began on `extra-docs` at `048c771`, with modifications to `EXPEDITION_DESIGN.md`, `OPEN_WORLD.md`, `OPEN_WORLD_DESIGN.md`, `OPEN_WORLD_HANDOVER.md` and `PROTOTYPE_PLAN.md`. The sole worktree carried all five files into planning commit `d6fc32f` on `codex/open-world-trial`, atop blockout `4506722`. The current design governs this trial. The integration commit is the latest commit touching this report (`git log -1 --format=%H -- docs/OPEN_WORLD_TRIAL.md`).
+The working tree began on `extra-docs` at `048c771`, with modifications to `EXPEDITION_DESIGN.md`, `OPEN_WORLD.md`, `OPEN_WORLD_DESIGN.md`, `OPEN_WORLD_HANDOVER.md` and `PROTOTYPE_PLAN.md`. The sole worktree carried all five files into planning commit `d6fc32f` on `codex/open-world-trial`, atop blockout `4506722`. The current design governs this trial. The route and battery measurements are from integration commit `488f3d6`.
 
 Codex reviewed the blockout's N mapping, layer 5, water refactor, heading convention, staggered sonar redraws, reused echo texture and paused-hum hook. The slice and expedition scene contracts still pass their checks. The new chart belongs to the open world. The shared battery multiplier defaults to 1.0 and the scene applies its own refit and capacity at launch. The integration touches:
 
@@ -100,7 +100,7 @@ Run from the project root. The console runtime was `4.7.2.stable.official.ed1daf
 ```powershell
 & $godot --version
 & $godot --headless --path . --import
-& $godot --headless --path . --quit-after 120
+& $godot --headless --path . --quit-after 120 res://scenes/dive/Dive.tscn
 foreach ($check in 'prototype_smoke','slice_check','mechanics_check','descent_check','expedition_check','world_check') {
     & $godot --headless --path . --fixed-fps 60 --script "res://tests/$check.gd"
     if ($LASTEXITCODE) { throw "$check failed ($LASTEXITCODE)" }
@@ -112,10 +112,12 @@ foreach ($check in 'prototype_smoke','slice_check','mechanics_check','descent_ch
 
 Main scene startup, prototype smoke, slice, mechanics, descent, expedition and world checks exited 0. World check reported **77 passed**, including physical sub clearance along the cave cable and station shell connectivity. The world check's separate streaming probe saw a **39.0 ms** worst streaming step and a queue of 12. This probe is a CPU measurement from the harness. The normal rendered main scene and the CLI station exterior fixture also exited 0.
 
+After the launch switch, `--path . --resolution 1280x720 --quit-after 120 --verbose` loaded `OpenWorld.tscn` on Forward+/D3D12 and exited 0. The explicit trench slice and regenerated pack's default launch also exited 0. See `default-world-launch.log`, `explicit-slice-launch.log` and `default-pack-launch.log`.
+
 ### Rendered frame-time checks
 
 ```powershell
-& $godot --path . --resolution 1280x720 --quit-after 120
+& $godot --path . --resolution 1280x720 --quit-after 120 res://scenes/dive/Dive.tscn
 & $godot --path . --resolution 1280x720 --disable-vsync --script res://tests/world_perf.gd -- --trial-spots
 ```
 
