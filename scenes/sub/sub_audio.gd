@@ -55,6 +55,12 @@ func step(drive: int, online: bool, oxygen_ratio: float) -> void:
 		_breath.pitch_scale = lerpf(1.35, 0.96, oxygen_ratio)
 
 
+## Holds the engine while the pilot is away from the sub.
+func set_muted(muted: bool) -> void:
+	if _hum != null:
+		_hum.stream_paused = muted
+
+
 func contact(kind: StringName, speed: float, _normal: Vector3) -> void:
 	if _hull == null:
 		return

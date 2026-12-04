@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/expedition/cavern.gd" id="1_cavern"]
+[ext_resource type="PackedScene" path="res://scenes/wreck/Wreck.tscn" id="2_wreck"]
+
+[node name="Cavern" type="Node3D"]
+script = ExtResource("1_cavern")
+
+[node name="Wreck" parent="." instance=ExtResource("2_wreck")]
+position = Vector3(-170, -506, -600)

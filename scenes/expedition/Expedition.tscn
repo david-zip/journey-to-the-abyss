@@ -1,0 +1,78 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scenes/expedition/expedition.gd" id="1_expedition"]
+[ext_resource type="PackedScene" path="res://scenes/sub/Submarine.tscn" id="2_sub"]
+[ext_resource type="PackedScene" path="res://scenes/expedition/UpperShelf.tscn" id="3_shelf"]
+[ext_resource type="PackedScene" path="res://scenes/expedition/Crossing.tscn" id="4_crossing"]
+[ext_resource type="PackedScene" path="res://scenes/expedition/Cavern.tscn" id="5_cavern"]
+[ext_resource type="PackedScene" path="res://scenes/expedition/Forest.tscn" id="6_forest"]
+[ext_resource type="PackedScene" path="res://scenes/expedition/Station.tscn" id="7_station"]
+[ext_resource type="Script" path="res://scenes/expedition/diver.gd" id="8_diver"]
+[ext_resource type="Shader" path="res://scenes/trench/water_sky.gdshader" id="9_sky"]
+[ext_resource type="Shader" path="res://scenes/trench/surface.gdshader" id="10_surface"]
+
+[sub_resource type="ShaderMaterial" id="Material_water"]
+resource_local_to_scene = true
+shader = ExtResource("9_sky")
+
+[sub_resource type="Sky" id="Sky_water"]
+resource_local_to_scene = true
+sky_material = SubResource("Material_water")
+
+[sub_resource type="Environment" id="Environment_water"]
+resource_local_to_scene = true
+background_mode = 2
+sky = SubResource("Sky_water")
+ambient_light_source = 3
+ambient_light_color = Color(0.53, 0.63, 0.66, 1)
+ambient_light_energy = 0.24
+reflected_light_source = 2
+fog_enabled = true
+fog_light_color = Color(0.038, 0.081, 0.114, 1)
+fog_density = 0.012
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="Material_surface"]
+resource_local_to_scene = true
+shader = ExtResource("10_surface")
+
+[sub_resource type="PlaneMesh" id="Mesh_surface"]
+size = Vector2(3000, 3000)
+
+[node name="Expedition" type="Node3D"]
+script = ExtResource("1_expedition")
+
+[node name="WaterEnvironment" type="WorldEnvironment" parent="."]
+unique_name_in_owner = true
+environment = SubResource("Environment_water")
+
+[node name="ExteriorFill" type="DirectionalLight3D" parent="."]
+unique_name_in_owner = true
+rotation_degrees = Vector3(-51, -32, 0)
+light_color = Color(0.52, 0.71, 0.8, 1)
+light_energy = 0.92
+light_cull_mask = 1
+
+[node name="Surface" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+material_override = SubResource("Material_surface")
+mesh = SubResource("Mesh_surface")
+cast_shadow = 0
+
+[node name="UpperShelf" parent="." instance=ExtResource("3_shelf")]
+
+[node name="Crossing" parent="." instance=ExtResource("4_crossing")]
+
+[node name="Cavern" parent="." instance=ExtResource("5_cavern")]
+
+[node name="Forest" parent="." instance=ExtResource("6_forest")]
+
+[node name="Station" parent="." instance=ExtResource("7_station")]
+unique_name_in_owner = true
+
+[node name="Submarine" parent="." instance=ExtResource("2_sub")]
+unique_name_in_owner = true
+
+[node name="Diver" type="CharacterBody3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("8_diver")

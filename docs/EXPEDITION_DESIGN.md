@@ -12,10 +12,18 @@ Charts give the player a feature to recognize and an area to search. The player 
 
 | Floor | Agreed route and destination | Working dimensions and layout |
 | --- | --- | --- |
-| 1 · Upper shelf | A broad shelf with multiple biomes worth exploring. Coral leads toward the cliff, with room to explore before committing to deeper water. The chart points to the cliff crossing. Reaching the wreck cavern requires leaving the cliff face behind and crossing open water. | Sediment flats and rocky ridges are candidate neighboring biomes. Exact shelf depth and dimensions are open. |
+| 1 · Upper shelf | A large but finite seabed with coral outcrops, a kelp forest and open sandy flats to explore before the cliff crossing. Coral leads toward the cliff. The chart points to the cliff crossing. Reaching the wreck cavern requires leaving the cliff face behind and crossing open water. | See [upper shelf](#upper-shelf). Exact shelf depth and dimensions are open. |
 | 2 · Wreck shelf | The large submarine wreck remains the second floor's destination. Place it in a cavernous area with enough room to maneuver around the hull. A deeper passage at the far end of the cavern leads toward the forest. | Use the existing wreck and roughly 475 m approach as prototype references. Test what the upper shelf and crossing do to the approach before locking its depth or travel time. |
 | 3 · Deep forest and research base | The forest lies beyond the far end of the cavern. An optional wrecked transport sub, launched from the large wreck, connects the two sites and serves as a return landmark. It is unmarked on the recovered chart. Tall growth screens the research base inside the forest. | Approximately 2,000 m. A forked rock ridge is a proposed landmark for orienting the recovered chart. |
 | 4 · Ruins | The ruins lie below the open-water crossing. On the third expedition the player descends into water they previously crossed from above. The ruins should feel strongly Lovecraftian and are a future playable area. | Approximately 3,500 m. A future haunting presence is an original amalgamation of a human and an unknown being. Its appearance, lore, behavior and relationship to the prototype stalker are open. |
+
+### Upper shelf
+
+The first seabed is a large but finite upper shelf. The player can explore its coral outcrops, kelp forest and open sandy flats before committing to the cliff crossing. Give the ground gentle rises, dips, sand ripples and occasional rocks, with a simple ground texture or material.
+
+- Aim for at least four minutes of meaningful optional exploration at normal piloting speed. That time is spent among worthwhile places.
+- Treat roughly three minutes of travel off course as a test of whether the player can reorient from the chart and landmarks.
+- Open: the eventual turn-back mechanic and any limits on fully exploring the shelf.
 
 Use the bioluminescent forest reference for mood and spatial composition. Tall growth creates vertical silhouettes, suspended points of light mark out space, and rare fish and dark gaps keep the forest sparse. The player can see the angler's lure before identifying what carries it. Simple silhouettes and a few lights are sufficient for the geometry pass. The reference image has no repository path in this checkout. These notes carry the visual direction for the blockout.
 

@@ -6,6 +6,20 @@ const CONTACT := Color(0.96, 0.88, 0.5)
 const DIM := Color(0.18, 0.39, 0.24)
 var sonar: PrototypeSonar
 var vessel_online := true
+## One round mark, reused for every return. An antialiased circle per return cost
+## several milliseconds a redraw in enclosed water, where every ray comes back.
+static var _dot: ImageTexture
+
+
+static func _dot_texture() -> ImageTexture:
+	if _dot == null:
+		var image := Image.create(6, 6, false, Image.FORMAT_RGBA8)
+		for x in range(6):
+			for y in range(6):
+				var distance := Vector2(x - 2.5, y - 2.5).length()
+				image.set_pixel(x, y, Color(1, 1, 1, clampf(2.5 - distance, 0.0, 1.0)))
+		_dot = ImageTexture.create_from_image(image)
+	return _dot
 
 
 func _draw() -> void:
@@ -53,7 +67,7 @@ func _draw() -> void:
 		var point: Vector2 = center + Vector2(sin(echo.bearing), -cos(echo.bearing)) * (echo.range / limit) * radius
 		if echo.contact:
 			continue
-		draw_circle(point, 2.0, Color(INK, fade), true, -1, true)
+		draw_texture(_dot_texture(), point - Vector2(3, 3), Color(INK, fade))
 		var has_nearby_label := false
 		for label in marked:
 			if point.distance_squared_to(label) < 900.0:
