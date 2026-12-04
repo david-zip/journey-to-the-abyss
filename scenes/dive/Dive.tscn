@@ -1,15 +1,18 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://b26mdnhyev10b"]
 
-[ext_resource type="Script" path="res://scenes/dive/dive.gd" id="1_dive"]
+[ext_resource type="Script" uid="uid://bnl5d5fg4tdr8" path="res://scenes/dive/dive.gd" id="1_dive"]
 [ext_resource type="PackedScene" path="res://scenes/sub/Submarine.tscn" id="2_sub"]
 [ext_resource type="PackedScene" path="res://scenes/trench/Trench.tscn" id="3_trench"]
 [ext_resource type="PackedScene" path="res://scenes/wreck/Wreck.tscn" id="4_wreck"]
 [ext_resource type="PackedScene" path="res://scenes/creature/Creature.tscn" id="5_creature"]
-[ext_resource type="Shader" path="res://scenes/trench/water_sky.gdshader" id="6_sky"]
+[ext_resource type="Shader" uid="uid://bvv7yngjl6esl" path="res://scenes/trench/water_sky.gdshader" id="6_sky"]
 
 [sub_resource type="ShaderMaterial" id="Material_water"]
 resource_local_to_scene = true
 shader = ExtResource("6_sky")
+shader_parameter/up_color = Color(0.045, 0.095, 0.132, 1)
+shader_parameter/level_color = Color(0.024, 0.054, 0.078, 1)
+shader_parameter/down_color = Color(0.007, 0.017, 0.026, 1)
 
 [sub_resource type="Sky" id="Sky_water"]
 resource_local_to_scene = true
@@ -28,27 +31,29 @@ fog_light_color = Color(0.038, 0.081, 0.114, 1)
 fog_density = 0.012
 fog_sky_affect = 0.0
 
-[node name="Dive" type="Node3D"]
+[node name="Dive" type="Node3D" unique_id=1784524580]
 script = ExtResource("1_dive")
 
-[node name="WaterEnvironment" type="WorldEnvironment" parent="."]
+[node name="WaterEnvironment" type="WorldEnvironment" parent="." unique_id=8876379]
 unique_name_in_owner = true
 environment = SubResource("Environment_water")
 
-[node name="ExteriorFill" type="DirectionalLight3D" parent="."]
+[node name="ExteriorFill" type="DirectionalLight3D" parent="." unique_id=1777649624]
 unique_name_in_owner = true
-rotation_degrees = Vector3(-51, -32, 0)
-light_color = Color(0.52, 0.71, 0.80, 1)
+transform = Transform3D(0.8480481, 0.41182458, -0.33348903, 0, 0.62932044, 0.7771459, 0.52991927, -0.65905714, 0.533694, 0, 0, 0)
+light_color = Color(0.52, 0.71, 0.8, 1)
 light_energy = 0.92
 light_cull_mask = 1
 
-[node name="Trench" parent="." instance=ExtResource("3_trench")]
+[node name="Trench" parent="." unique_id=1131359528 instance=ExtResource("3_trench")]
 unique_name_in_owner = true
 
-[node name="Wreck" parent="." instance=ExtResource("4_wreck")]
-position = Vector3(-60, -496, 0)
+[node name="Wreck" parent="." unique_id=897913744 instance=ExtResource("4_wreck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -496, 0)
 
-[node name="Submarine" parent="." instance=ExtResource("2_sub")]
+[node name="Submarine" parent="." unique_id=2061739233 instance=ExtResource("2_sub")]
 unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8, 0)
 
-[node name="Creature" parent="." instance=ExtResource("5_creature")]
+[node name="Creature" parent="." unique_id=14980077 instance=ExtResource("5_creature")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -112, -488, 32)
