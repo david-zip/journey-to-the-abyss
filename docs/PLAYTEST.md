@@ -12,15 +12,18 @@ Use this procedure for agent checks and human playtests. The [prototype plan](PR
 & $godot --version
 & $godot --headless --path . --import
 & $godot --headless --path . --quit-after 120
+& $godot --headless --path . --quit-after 120 res://scenes/dive/Dive.tscn
 & $godot --headless --path . --script res://tests/prototype_smoke.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/slice_check.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/mechanics_check.gd
-& $godot --path .
+& $godot --path . res://scenes/dive/Dive.tscn
 ```
 
 Run import before the smoke checks. Record exit codes and inspect stdout/stderr for parse, load, physics and startup errors. `--quit-after` is a launch smoke check. The script is the planned assertion harness and should exit nonzero on failures. A headless run uses a dummy audio driver and gives no visible judgement of rendering or comfort. For the rendered pass, confirm that Windows uses the intended Forward+/D3D12 setup in the startup log or editor and record observed deviations.
 
 ## Reproducible routes
+
+Use the original trench slice for the routes below. The project now opens the reef-to-base trial by default. See the [open-world playtest guide](OPEN_WORLD_TRIAL.md) for that route.
 
 | Route | Procedure | Expected observations and evidence |
 | --- | --- | --- |

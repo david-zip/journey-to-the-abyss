@@ -1,5 +1,8 @@
 # Journey to the Abyss · expedition design
 
+This document records the earlier four-floor expedition and station design. Use the
+[open-world design](OPEN_WORLD_DESIGN.md) for current layout and progression decisions.
+
 ## Development priorities
 
 Journey to the Abyss is a grounded 1980s submarine expedition with original Lovecraftian horror. The research ship is the place the player returns to between expeditions. A researcher aboard helps interpret recovered evidence, and the player upgrades the sub for the next dive.
