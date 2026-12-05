@@ -4,7 +4,7 @@ extends DiverHarness
 ## walk through water than on a dry deck. There is no running.
 
 ## Dry ground uses the harness SPEED. First guess for water, to be judged by playing.
-const WATER_SPEED := 0.9
+const WATER_SPEED := 1.1
 
 var underwater := false
 

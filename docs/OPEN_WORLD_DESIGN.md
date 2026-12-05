@@ -216,8 +216,9 @@ get around by the light of bioluminescent plants and by outside light seeping in
 windows. Today the station's own lamps are on everywhere and the plants glow without
 lighting anything.
 
-**Decided:** There is no running. Walking underwater is slower than walking on dry ground.
-Speeds are open; the station walk tries 0.9 m/s in water and 1.4 m/s dry.
+**Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
+outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
+speeds are open; the station walk tries 1.4 m/s dry and 1.1 m/s submerged.
 
 **Decided, unbuilt:** The base has more windows and ways to view the outside (owner,
 5 December 2026). Today it has none to look through: the lit panes sit on the outer faces

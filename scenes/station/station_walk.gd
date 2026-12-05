@@ -144,7 +144,7 @@ func _put(feet: Vector3, heading: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# Outside is water; the station is dry until flooding exists.
+	# Anywhere submerged is slower. Only outside is, until flooding exists.
 	diver.underwater = not _inside
 	var at := diver.global_position
 	if _inside and not _finished:

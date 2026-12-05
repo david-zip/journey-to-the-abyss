@@ -20,8 +20,8 @@ session.
 
 The walker is `DiverHarness` from `scenes/expedition/diver.gd`, reused as it is: 2.1 m
 tall, 0.84 m wide, eyes at 1.8 m, 1.4 m/s, helmet lamp.
-`StationDiver` extends it with a lamp switch and a slower 0.9 m/s through water (outside
-the station). There is no running. It repeats the parent's movement step; a speed variable
+`StationDiver` extends it with a lamp switch and a slower 1.1 m/s where submerged (only
+outside the station so far). There is no running. It repeats the parent's movement step; a speed variable
 in `diver.gd` would remove the copy.
 
 ## Launch
@@ -84,7 +84,7 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
    where you are?
 4. **Lived in.** Where, if anywhere, do you believe someone slept, ate or worked? What
    did you expect to see and miss?
-5. **Pace.** Outside is 0.9 m/s, inside 1.4 m/s. Does the water feel heavy, and is the
+5. **Pace.** Outside is 1.1 m/s, inside 1.4 m/s. Does the water feel heavy, and is the
    dry pace tolerable over these distances?
 6. **Plan.** Judge wayfinding before opening it (**N**), then say whether the base needs a
    map. The lamp switch (**T**) cannot show the intended darkness yet: the station's own
@@ -96,7 +96,7 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**65 passed, 0 failed**, exit 0, including both walking speeds (0.9 m/s outside, 1.4 m/s inside), the
+**65 passed, 0 failed**, exit 0, including both walking speeds (1.1 m/s outside, 1.4 m/s inside), the
 lamp switch and the plan. One earlier run printed an engine warning, `Jolt Physics job
 system exceeded the maximum number of jobs`, while the harness was sampling and walking
 at unpaced headless speed. It did not appear in the rendered walk.
