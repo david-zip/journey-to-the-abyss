@@ -245,6 +245,9 @@ speeds are open. The owner found 1.4 and then 2.4 m/s too slow; the station walk
 5 December 2026). The shared base has none to look through: the lit panes sit on the outer faces
 of solid walls, and the only views out are up through the garden and vault domes.
 
+**Decided (5 December 2026):** Features come before interiors. Rooms stay blocked in until
+the features work, and the interiors are redesigned afterwards.
+
 The shell is `scenes/world/world_base.gd`. Window glass has to stay solid on physics
 layer 1. What is lit outside decides whether a window shows anything but black, so judge
 it inside the cavern and remeasure frame time. See the [station walk findings](STATION_WALK.md).
