@@ -57,9 +57,14 @@ func _captures() -> void:
 	_walk.set_process_unhandled_input(false)
 	await _save("outside")
 	_walk._map.visible = true
+	_walk._map.turning = false
 	_walk.diver.place(_walk.base.centre_of("hub") + Vector3(5, 0.05, 5), 45.0)
 	await _save("plan")
+	_walk._map.turning = true
+	_walk._map.queue_redraw()
+	await _save("plan_turned")
 	_walk._map.visible = false
+	await _save_top_down()
 	for still: Array in STILLS:
 		var centre := base.centre_of(still[1])
 		var way := Vector3.BACK if still[2] == "south" else Vector3.FORWARD
@@ -186,3 +191,31 @@ func _walk_loop() -> void:
 	for line in slow.slice(0, 30):
 		print("  " + line)
 	print("window %s, %s, %s" % [root.size, RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_driver_name()])
+
+
+## The built station from straight above, roofs off, to compare with the plan.
+func _save_top_down() -> void:
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = StationMap.PLAN.size.y
+	var middle := StationMap.PLAN.get_center()
+	camera.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(middle.x, 150.0, middle.y))
+	_walk.add_child(camera)
+	var previous := root.get_camera_3d()
+	camera.make_current()
+	_walk.base.roofs.visible = false
+	_walk._work_lights.visible = true
+	_walk._hud.visible = false
+	var environment: Environment = null
+	for child in _walk.get_children():
+		if child is WorldEnvironment:
+			environment = (child as WorldEnvironment).environment
+	environment.fog_enabled = false
+	await _save("top_down")
+	environment.fog_enabled = true
+	_walk.base.roofs.visible = true
+	_walk._work_lights.visible = false
+	_walk._hud.visible = true
+	previous.make_current()
+	camera.queue_free()
+

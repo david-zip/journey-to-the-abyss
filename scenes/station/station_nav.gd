@@ -6,7 +6,7 @@ extends RefCounted
 const CELL := 0.4
 const WEST := -80.0
 const NORTH := -80.0
-const EAST := 60.0
+const EAST := 70.0
 const SOUTH := 48.0
 
 var grid := AStarGrid2D.new()

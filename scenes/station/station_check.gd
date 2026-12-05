@@ -5,10 +5,10 @@ extends SceneTree
 ## Name, rooms in order. All start at the airlock and end in the survey room.
 const ROUTES: Array = [
 	["direct", ["airlock", "hub", "radio"]],
-	["living side", ["airlock", "stores", "dining", "common", "radio"]],
-	["science side", ["airlock", "power", "wetlab", "vault", "radio"]],
+	["living side", ["airlock", "dining", "common", "radio"]],
+	["science side", ["airlock", "stores", "power", "wetlab", "vault", "radio"]],
 	["to the main office", ["airlock", "hub", "radio", "director"]],
-	["to quarters A", ["airlock", "stores", "dining", "quarters1"]],
+	["to quarters A", ["airlock", "dining", "quarters1"]],
 ]
 
 var _passed := 0
@@ -199,9 +199,11 @@ func _check_aids() -> void:
 	_send(_walk, &"chart_toggle")
 	await process_frame
 	await process_frame
-	_check(_walk._map.visible, "N opens the plan")
+	_check(_walk._map.visible and _walk._map.turning, "N opens the plan, turned the way faced")
 	_send(_walk, &"chart_toggle")
-	_check(not _walk._map.visible, "N closes the plan")
+	_check(_walk._map.visible and not _walk._map.turning, "N again fixes north up")
+	_send(_walk, &"chart_toggle")
+	_check(not _walk._map.visible, "N again closes the plan")
 
 
 ## Every planned window is cut, glazed and solid, and power off leaves growth glowing.

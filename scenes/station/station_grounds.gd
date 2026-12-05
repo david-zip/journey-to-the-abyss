@@ -20,11 +20,11 @@ const REACH := 28.0
 const DIG := Vector2(0, -100)
 const VIEWSHED := Rect2(-24, -140, 48, 69)
 ## Metres east and south of the hub that growth may be scattered over.
-const SPREAD := Rect2(-100, -130, 180, 200)
+const SPREAD := Rect2(-100, -130, 195, 200)
 ## Left-behind gear as [what, east, south, degrees].
 const GEAR: Array = [
 	["camp", -50, 58, 20], ["sled", -16, 52, 75], ["crates", 15, 54, -30], ["dead_lamp", -8, 64, 0],
-	["basket", -48, 38, 40], ["lift_bag", 52, 22, 0], ["rack", 58, -8, 15], ["canister", 54, -52, 60],
+	["basket", -48, 38, 40], ["lift_bag", 68, 10, 0], ["rack", 58, -8, 15], ["canister", 54, -52, 60],
 	["toppled", 24, -60, 10], ["drone", -50, -50, 130], ["basket", -76, 2, -20], ["stakes", -80, -44, 0],
 	["crates", 56, -22, 55], ["sled", 46, 46, -60], ["dead_lamp", -80, 34, 0], ["canister", -26, -66, -15],
 	["crates", -66, -40, 100], ["lift_bag", -40, 56, 0], ["rack", 20, -76, -40], ["toppled", 32, 60, 150],

@@ -51,7 +51,7 @@ $walk = "$env:USERPROFILE\Documents\journey-to-the-abyss-station"
 | P | Station power off or on |
 | [ and ] | Dim or brighten plant and window light |
 | - and = | Walk slower or faster, in tenths |
-| N | Floor plan with your position, north up |
+| N | Plan by wing: turned the way you face, again for north up, again to close |
 | 1 / 2 / 0 | Route 1, route 2, free walk. Each restarts outside. |
 | R, I | Restart outside; hide all text |
 | J, Shift+J | Jump to the next or previous room (ends the timed run) |
@@ -60,28 +60,33 @@ $walk = "$env:USERPROFILE\Documents\journey-to-the-abyss-station"
 
 ## The compact base
 
-12 rooms and 15 corridors, about 120 m by 105 m, on one floor. The 22-room shell was about
+12 rooms and 15 corridors, about 140 m by 105 m, on one floor. The 22-room shell was about
 300 m by 190 m.
 
-| Room | Across | Glass dome | Notes |
-| --- | ---: | --- | --- |
-| Airlock | 16 m | | Benches now clear of the hatch |
-| Hub | 24 m | | A four-way crossing: airlock south, dining west, lab east, control north |
-| Dining and galley | 30 m | yes | Tables, with the galley along the west wall |
-| Sleeping quarters A and B | 16 m | | Off the dining room |
-| Observatory | 28 m | yes, walls too | Seats facing out |
-| Control room | 20 m | | Where both routes meet; stands in for the survey room |
-| Main office | 18 m | yes | North end, three windows over the excavation |
-| Science lab | 24 m | yes | Specimen tanks |
-| Relic room | 24 m | yes | The black stone |
-| Storage | 18 m | | |
-| Generator room | 20 m | | |
+```
+                      Main office
+                           |
+   Observatory ------ Control room ------ Relic room
+        |                  |                   |
+Quarters --- Dining ----- Hub ------------ Science lab
+              \            |                                   `------- Airlock ---- Storage ---- Generator
+```
 
-The hub is the one room added to the owner's list, besides the airlock.
+| Wing | Rooms | Why together |
+| --- | --- | --- |
+| Entry, south | Airlock 16 m, hub 24 m | One hub door to each wing |
+| Utility, south-east | Storage 18 m, generator 20 m | Side by side, by the airlock, furthest from the beds |
+| Living, west | Dining and galley 30 m, observatory 28 m, two sleeping quarters 16 m | Quarters open off the dining room |
+| Science, east | Science lab 24 m, relic room 24 m | The lab is next to the relics, and has power beside it |
+| Command, north | Control room 20 m, main office 18 m | The office looks over the excavation |
 
-**Windows:** 85. Two or three per room, and the walkways glazed down both sides with a pane
-about every 4 m. Every other walkway pane carries the shadow-casting beam that throws light
-inside. Glass is solid on physics layer 1.
+An outer ring runs airlock → dining → observatory → control → relic → lab → generator →
+storage → airlock. The hub is the one room added to the owner's list, besides the airlock.
+
+Dining, observatory, office, lab and relic room have glass domes; the observatory's walls
+are glass too. **Windows:** 97. Two or three per room, and the walkways glazed down both
+sides with a pane about every 4 m. Every other walkway pane carries the shadow-casting beam
+that throws light inside. Glass is solid on physics layer 1.
 
 **Outside:** nine kinds of cavern flora (no hybrids), 22 pieces of left-behind gear, and the
 excavation north of the office. Plants have no collision apart from giant mushrooms.
@@ -92,21 +97,22 @@ Press **F** at the hatch, then **1**. The text names the next room.
 
 | Leg | Walk |
 | --- | --- |
-| Out, living side | Airlock → storage → dining → observatory → control room |
+| Out, living | Airlock → dining → observatory → control room |
 | Office | → main office and back |
-| Back, science side | Relic room → science lab → generator room → airlock |
+| Back, science and utility | Relic room → science lab → generator room → storage → airlock |
 
 Then detour to a sleeping quarter, and cross the hub once. Walk it again with **P** (power
 off) and **T** (lamp off).
 
 ### What to judge
 
-1. **Big but efficient.** Does any room feel too big or too cramped? Is any walk a chore?
-2. **Connections.** From the hub with text hidden, can you pick the way you want?
-3. **Lived in.** Do the quarters, galley and office feel used?
-4. **Walkways.** Is the amount of glass right, and does the light read as coming from outside?
-5. **Darkness.** Where do you stop or guess with power and lamp off?
-6. **Pace.** Adjust with **-** and **=** until it feels right, and note the speeds shown top
+1. **Placement.** Is each room where you would expect it, next to what it works with?
+2. **Big but efficient.** Does any room feel too big or too cramped? Is any walk a chore?
+3. **Connections.** From the hub with text hidden, can you pick the way you want?
+4. **Lived in.** Do the quarters, galley and office feel used?
+5. **Walkways.** Is the amount of glass right, and does the light read as coming from outside?
+6. **Darkness.** Where do you stop or guess with power and lamp off?
+7. **Pace.** Adjust with **-** and **=** until it feels right, and note the speeds shown top
    left. Does the water feel a bit heavier?
 
 ## Where later pieces could sit
@@ -115,8 +121,8 @@ Press **M** to see them. All are proposals.
 
 | Piece | Room |
 | --- | --- |
-| Expedition log | Dining room, on the living-side route |
-| Generator | Generator room, on the science-side route |
+| Expedition log | Dining room, in the living wing |
+| Generator | Generator room, in the utility wing |
 | Flooded compartment | Sleeping quarters B, a dead end, so flooding it costs no route |
 | Temple chart | Main office, past the control room |
 
@@ -126,7 +132,7 @@ Press **M** to see them. All are proposals.
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**77 passed, 0 failed**, exit 0: every room reachable, every doorway wide and high enough,
+**78 passed, 0 failed**, exit 0: every room reachable, every doorway wide and high enough,
 walks with the real walker along each route without snagging, both speeds, every window
 glazed and solid, the observatory glass all round, the office view of the excavation, flora
 and gear placed, and the keys. `world_check` passes 77. Headless runs sometimes print an
@@ -135,11 +141,11 @@ engine warning, `Jolt Physics job system exceeded the maximum number of jobs`.
 | Route at 3.5 m/s, shortest path | Distance | Time |
 | --- | ---: | ---: |
 | Straight (airlock, hub, control) | 74 m | 0:21 |
-| Living side (storage, dining, observatory, control) | 114 m | 0:33 |
-| Science side (generator, lab, relic, control) | 118 m | 0:34 |
-| Either full loop, with the office | 271 m | 1:18 |
+| Living side (dining, observatory, control) | 111 m | 0:32 |
+| Science side (storage, generator, lab, relic, control) | 138 m | 0:40 |
+| Either full loop, with the office | 289 m | 1:23 |
 
-The two sides share no room before the control room and are within 4 m of each other.
+The two sides share no room before the control room.
 
 | Collision | Result |
 | --- | --- |
@@ -153,11 +159,11 @@ The two sides share no room before the control room and are within 4 m of each o
 ```
 
 Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421, station power on, the real walker
-walking all of loop 1: 52,913 frames over 113 s.
+walking all of loop 1: 44,222 frames over 82 s.
 
 | Mean | 99th percentile | Worst | Frames over 16.7 ms |
 | ---: | ---: | ---: | ---: |
-| 2.14 ms (468 fps) | 3.87 ms | 8.94 ms | 0 |
+| 1.86 ms (536 fps) | 3.83 ms | 6.27 ms | 0 |
 
 Load hitches are not covered, nor is the power-off view or play with vsync on.
 

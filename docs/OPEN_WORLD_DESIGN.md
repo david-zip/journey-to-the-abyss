@@ -224,6 +224,10 @@ kitchen, storage and a generator room. It has more glass domes, and more glass a
 walkways because the owner likes the light seeping in. The trial plan adds an airlock and a
 small hub: [layout](STATION_WALK.md#the-compact-base). The built shell is not yet changed.
 
+**Decided (same date):** Rooms are placed by what they do. Utility rooms sit together, the
+lab sits by the artifacts, and rooms that work together are neighbours. The trial groups
+them into entry, utility, living, science and command wings.
+
 **Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
 speeds are open. The owner found 1.4 and then 2.4 m/s too slow; the station walk now tries 3.5 m/s dry and

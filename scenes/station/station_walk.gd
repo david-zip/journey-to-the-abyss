@@ -16,12 +16,12 @@ const SLOW_FRAME := 0.025
 
 ## Out by one side of the station and back by the other, taking in the main office.
 const LOOPS: Dictionary = {
-	1: ["airlock", "stores", "dining", "common", "radio", "director", "radio",
-		"vault", "wetlab", "power", "airlock"],
-	2: ["airlock", "power", "wetlab", "vault", "radio", "director", "radio",
-		"common", "dining", "stores", "airlock"],
+	1: ["airlock", "dining", "common", "radio", "director", "radio",
+		"vault", "wetlab", "power", "stores", "airlock"],
+	2: ["airlock", "stores", "power", "wetlab", "vault", "radio", "director", "radio",
+		"common", "dining", "airlock"],
 }
-const LOOP_NAMES: Dictionary = {1: "out by the living side, back by the science side", 2: "out by the science side, back by the living side"}
+const LOOP_NAMES: Dictionary = {1: "out by living, back by science and utility", 2: "out by utility and science, back by living"}
 ## Proposed places for later story pieces: room, label.
 const PLACES: Array = [
 	["dining", "FUTURE: expedition log"],
@@ -202,8 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_hatch()
 		return
 	if event.is_action_pressed(&"chart_toggle"):
-		_map.visible = not _map.visible
-		_map.queue_redraw()
+		_map.cycle()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
