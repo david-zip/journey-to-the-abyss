@@ -48,6 +48,10 @@ func _captures() -> void:
 	var base := _walk.base
 	_walk.set_process_unhandled_input(false)
 	await _save("outside")
+	_walk._map.visible = true
+	_walk.diver.place(_walk.base.centre_of("hub") + Vector3(8, 0.05, 8), 45.0)
+	await _save("plan")
+	_walk._map.visible = false
 	for still: Array in STILLS:
 		var centre := base.centre_of(still[1])
 		var way := Vector3.BACK if still[2] == "south" else Vector3.FORWARD

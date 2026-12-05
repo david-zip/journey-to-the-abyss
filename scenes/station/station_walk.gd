@@ -31,13 +31,15 @@ const PLACES: Array = [
 ]
 
 var base: WorldBase
-var diver: DiverHarness
+var diver: StationDiver
 
 var _hud: Label
 var _prompt: Label
 var _markers := Node3D.new()
 var _work_lights := Node3D.new()
 var _barrier: StaticBody3D
+var _map := StationMap.new()
+var _ran := 0.0
 var _loop := 1
 var _step := 0
 var _inside := false
@@ -64,7 +66,7 @@ func _ready() -> void:
 	_build_markers()
 	_build_work_lights()
 	_build_hatch_sign()
-	diver = DiverHarness.new()
+	diver = StationDiver.new()
 	diver.name = "Diver"
 	add_child(diver)
 	_build_hud()
@@ -77,6 +79,7 @@ func restart() -> void:
 	_step = 0
 	_elapsed = 0.0
 	_walked = 0.0
+	_ran = 0.0
 	_survey_time = -1.0
 	_finished = false
 	_slow_frames = 0
@@ -119,6 +122,10 @@ func block_direct(shut: bool) -> void:
 	(_barrier.get_child(0) as CollisionShape3D).disabled = not shut
 
 
+func direct_blocked() -> bool:
+	return _barrier.visible
+
+
 ## The room holding a point, or "" in a corridor or outside.
 func room_at(at: Vector3) -> String:
 	for key: String in WorldBase.ROOMS:
@@ -142,7 +149,10 @@ func _physics_process(delta: float) -> void:
 	var at := diver.global_position
 	if _inside and not _finished:
 		_elapsed += delta
-		_walked += Vector2(at.x - _last_at.x, at.z - _last_at.z).length()
+		var moved := Vector2(at.x - _last_at.x, at.z - _last_at.z).length()
+		_walked += moved
+		if diver.running:
+			_ran += moved
 	_last_at = at
 	var room := room_at(at) if _inside else ""
 	if room != _room:
@@ -162,8 +172,8 @@ func _arrive(room: String) -> void:
 		print("STATION survey room reached in %s after %.0f m" % [_clock(_elapsed), _walked])
 	elif room == "airlock" and _survey_time >= 0.0 and not _finished:
 		_finished = true
-		print("STATION back at the airlock in %s after %.0f m; %d frames over 25 ms, worst %.1f ms"
-			% [_clock(_elapsed), _walked, _slow_frames, _worst_frame * 1000.0])
+		print("STATION back at the airlock in %s after %.0f m, %.0f m of it running; %d frames over 25 ms, worst %.1f ms"
+			% [_clock(_elapsed), _walked, _ran, _slow_frames, _worst_frame * 1000.0])
 
 
 func _process(delta: float) -> void:
@@ -183,7 +193,7 @@ func _process(delta: float) -> void:
 		var next: String = route[mini(_step + 1, route.size() - 1)]
 		lines.append("Route %d, %s. Next: %s" % [_loop, LOOP_NAMES[_loop], WorldBase.ROOMS[next][0]])
 	lines.append("Slow frames %d, worst %.1f ms" % [_slow_frames, _worst_frame * 1000.0])
-	lines.append("1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text  Esc free mouse")
+	lines.append("Shift run  T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
 	_hud.text = "\n".join(lines)
 	_prompt.visible = _near(hatch_outside()) or _near(hatch_inside())
 
@@ -191,6 +201,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"seat_interact"):
 		use_hatch()
+		return
+	if event.is_action_pressed(&"chart_toggle"):
+		_map.visible = not _map.visible
+		_map.queue_redraw()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
@@ -335,3 +349,7 @@ func _build_hud() -> void:
 	_prompt.add_theme_font_size_override("font_size", 22)
 	_prompt.add_theme_color_override("font_shadow_color", Color.BLACK)
 	layer.add_child(_prompt)
+	# Last, so the open plan covers the text.
+	_map.walk = self
+	_map.name = "Plan"
+	layer.add_child(_map)

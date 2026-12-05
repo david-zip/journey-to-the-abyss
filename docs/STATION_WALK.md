@@ -20,6 +20,8 @@ session.
 
 The walker is `DiverHarness` from `scenes/expedition/diver.gd`, reused as it is: 2.1 m
 tall, 0.84 m wide, eyes at 1.8 m, 1.4 m/s, helmet lamp.
+`StationDiver` extends it with running at 3.2 m/s and a lamp switch. It repeats the
+parent's movement step; a speed variable in `diver.gd` would remove the copy.
 
 ## Launch
 
@@ -38,6 +40,9 @@ You start on the seabed south of the docking collar, facing it.
 | Key | Action |
 | --- | --- |
 | WASD, mouse | Walk and look. Esc frees the mouse. |
+| Shift (hold) | Run, 3.2 m/s |
+| T | Helmet lamp on or off |
+| N | Floor plan with your position and heading, north up. You can walk with it open. |
 | F | Placeholder airlock hatch, in or out |
 | 1 / 2 / 0 | Route 1, route 2, free walk. Each restarts outside. |
 | R | Restart outside with a fresh clock |
@@ -79,8 +84,10 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
    where you are?
 4. **Lived in.** Where, if anywhere, do you believe someone slept, ate or worked? What
    did you expect to see and miss?
-5. **Pace.** Is 1.4 m/s right for these distances in a suit? Would it be indoors in a
-   dry room?
+5. **Pace.** Walk one leg and run the next. Is 1.4 m/s right in a suit, and is 3.2 m/s
+   too quick for the corridors? Should running be allowed in the suit at all?
+6. **Lamp and plan.** With the lamp off (**T**), can you still get about? Judge wayfinding
+   before opening the plan (**N**), then say whether a map is needed in the base.
 
 ## Automated results
 
@@ -88,7 +95,8 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**59 passed, 0 failed**, exit 0. One of two runs printed an engine warning, `Jolt Physics job
+**71 passed, 0 failed**, exit 0, including running both routes (crew 1:13, service 0:56), the
+lamp switch and the plan. One earlier run printed an engine warning, `Jolt Physics job
 system exceeded the maximum number of jobs`, while the harness was sampling and walking
 at unpaced headless speed. It did not appear in the rendered walk.
 
@@ -125,7 +133,8 @@ These are shortest paths with no pauses, so a person will take longer.
 ```
 
 Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421, station lights only. The real walker
-walked all of loop 1, turning to face the way ahead: 181,122 frames over 336 s.
+walked all of loop 1, turning to face the way ahead: 181,122 frames over 336 s. This was measured
+before running, the lamp switch and the plan were added; frame time with the plan open is unmeasured.
 
 | Mean | 99th percentile | Worst | Frames over 16.7 ms |
 | ---: | ---: | ---: | ---: |
@@ -140,30 +149,6 @@ logged 3 and 11 frames over 17.5 ms, the worst 33.3 ms, which is one missed refr
 vsync-off walk had none over 4.7 ms. The cause is not identified. Watch the slow-frame
 count while playing.
 
-## Owner request: more windows and views out
-
-5 December 2026: the research base should have more windows and ways to view the outside.
-
-**Today there are none to look through.** The lit rectangles on rooms and corridors are on
-the outer faces of solid walls. They show from outside only. The sole views out are upward
-through the glass of the garden dome and the vault, above 3.6 m walls.
-
-Proposed for the next pass, not built:
-
-| Where | Window | What it adds |
-| --- | --- | --- |
-| Airlock | One facing south beside the hatch | A last look at where you left the sub |
-| Dining hall, common room | Wide observation windows on an outer wall | A reason to cross the room, and a sense that people sat there |
-| Crew quarters, director's room | A small port by a bunk or desk | Something personal, and exposure to whatever is outside |
-| Long corridors (airlock to hub, hub to garden, medical bay to breach) | A run of ports on one side | Breaks up the repetition; the masts and docking collar become bearings |
-| Hub | A view up or out towards the airlock side | Helps tell the six doors apart |
-| Records and radio | One window towards the cavern | A look back along the way in; later, a place to see the angler |
-
-This changes `scenes/world/world_base.gd`, which the open world also uses, so agree it
-with Codex first. The glass must stay solid on physics layer 1. Judge it inside the cavern
-as well as on the flat test seabed: what is lit outside decides whether a window shows
-anything but black. Remeasure frame time afterwards.
-
 ## Playtest findings
 
 From the geometry, the walked paths and eye-level stills under the station's own lights.
@@ -171,6 +156,8 @@ How the place feels is for a person to judge. None of these was changed.
 
 ### Layout
 
+- **No views out.** Solid walls everywhere; only the two glass domes look out, upward. More
+  windows are now in the [design notes](OPEN_WORLD_DESIGN.md#research-base).
 - **A bench blocks the outer hatch.** One airlock suit-up bench stands directly in front
   of the inner face of the hatch. The placeholder hatch puts you on the room side of it.
   A real hatch needs it moved.

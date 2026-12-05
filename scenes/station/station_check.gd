@@ -69,6 +69,7 @@ func _run() -> void:
 			"loop %d: the clock records the survey room and the return" % number)
 		_check(_walk._step == loop.size() - 1, "loop %d: the route prompt follows to the end, at step %d" % [number, _walk._step])
 	await _check_keys(base)
+	await _check_aids(start, base.centre_of(StationWalk.SURVEY))
 
 	# With the straight corridor shut, the side routes still work.
 	_walk.block_direct(true)
@@ -175,6 +176,35 @@ func _check_keys(base: WorldBase) -> void:
 	_check(_walk._elapsed == 0.0 and _walk.room_at(_walk.diver.global_position) == "", "R starts again outside")
 
 
+## Running, the helmet lamp and the floor plan.
+func _check_aids(start: Vector3, survey: Vector3) -> void:
+	var diver := _walk.diver
+	_walk.diver.run_forced = true
+	for route: Array in [ROUTES[1], ROUTES[2]]:
+		await _walk_route("%s, running" % route[0], route[1], start, survey, StationDiver.RUN_SPEED)
+	diver.run_forced = false
+	var was_on := diver.lamp_on()
+	_send(diver, &"torch_toggle")
+	_check(was_on and not diver.lamp_on(), "T switches the helmet lamp off")
+	_send(diver, &"torch_toggle")
+	_check(diver.lamp_on(), "T switches it on again")
+	_send(_walk, &"chart_toggle")
+	await process_frame
+	await process_frame
+	_check(_walk._map.visible, "N opens the plan")
+	_send(_walk, &"chart_toggle")
+	_check(not _walk._map.visible, "N closes the plan")
+
+
+func _send(to: Node, action: StringName) -> void:
+	var event: InputEventKey = InputMap.action_get_events(action)[0].duplicate()
+	event.pressed = true
+	if to == _walk:
+		_walk._unhandled_input(event)
+	else:
+		_walk.diver._input(event)
+
+
 ## Width and headroom at every doorway and corridor middle.
 func _check_clearances(base: WorldBase, space: PhysicsDirectSpaceState3D) -> void:
 	var narrowest := INF
@@ -266,7 +296,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3) -> void:
+func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3, speed := StationWalk.WALK_SPEED) -> void:
 	var base := _walk.base
 	var points := _nav.path(StationNav.stops_for(base, from, rooms, to))
 	_check(not points.is_empty(), "%s: a path exists" % label)
@@ -277,7 +307,7 @@ func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3) -> voi
 		await physics_frame
 	var seen: Array = []
 	var stats: Dictionary = {}
-	var ticks := ceili(StationNav.length_of(points) / StationWalk.WALK_SPEED * 60.0 * 1.5) + 600
+	var ticks := ceili(StationNav.length_of(points) / speed * 60.0 * 1.5) + 600
 	var arrived := await _follow(points, ticks, seen, stats)
 	var seconds := int(stats.get("ticks", 0)) / 60.0
 	print("  %-30s %4.0f m  %d:%04.1f   feet %.2f to %.2f, %d ticks off the floor" % [label, stats.walked,
