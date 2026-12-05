@@ -1,7 +1,7 @@
 class_name StationBase
 extends WorldBase
-## The built station with trial windows, a glass observatory and a power-off look, for the
-## walk test only. WorldBase and the open world are untouched: this overrides how walls,
+## The compact trial base (StationLayout) with windows, glass domes and a power-off look,
+## for the walk test only. WorldBase and the open world are untouched: this overrides how walls,
 ## one roof and one room's furniture are built, then adds the grounds outside and the
 ## light they throw through each window.
 
@@ -9,12 +9,12 @@ extends WorldBase
 const OBSERVATORY := "common"
 ## The main office, and the bearings of its bank of windows over the excavation.
 const OFFICE := "director"
-const OFFICE_BEARINGS: Array[float] = [250.0, 270.0, 290.0]
+const OFFICE_BEARINGS: Array[float] = [340.0, 0.0, 20.0]
 ## Compass bearings, per room, kept solid: the hatch, and screens or counters on the wall.
-const SOLID: Dictionary = {"airlock": [[155.0, 205.0]]}
-## Metres of corridor per port. Ports alternate sides.
-const PORT_SPACING := 10.0
-const PORT_WIDTH := 1.6
+const SOLID: Dictionary = {"airlock": [[155.0, 205.0]], "dining": [[248.0, 292.0]]}
+## The walkways are glazed down both sides: a pane about every this many metres.
+const PANE_SPACING := 3.8
+const PANE_WIDTH := 2.8
 ## Heights above the deck. A standing diver's eyes are at 1.8 m.
 const SILL := 1.0
 const LINTEL := 2.7
@@ -60,7 +60,29 @@ func setup(floor_at: Vector3, cable_end: Vector3) -> void:
 	lit.openings = openings
 	lit.glazed = [centre_of(OBSERVATORY), radius_of(OBSERVATORY)]
 	_lit = lit
-	super(floor_at, cable_end)
+	_random.seed = 88
+	_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_glass.albedo_color = Color(0.35, 0.75, 0.85, 0.07)
+	_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Matt, or every lamp in the station leaves a hot spot on the domes.
+	_glass.roughness = 1.0
+	_glass.metallic_specular = 0.0
+	_glass.disable_ambient_light = true
+	roofs.name = "Roofs"
+	add_child(roofs)
+	for key: String in StationLayout.ROOMS:
+		_doors[key] = []
+	for link: Array in StationLayout.LINKS:
+		var way := centre_of(link[1]) - centre_of(link[0])
+		_doors[link[0]].append(atan2(way.z, way.x))
+		_doors[link[1]].append(atan2(-way.z, -way.x))
+	for key: String in StationLayout.ROOMS:
+		_room(key)
+	for index in range(StationLayout.LINKS.size()):
+		_corridor(index, StationLayout.LINKS[index][0], StationLayout.LINKS[index][1])
+	_dock()
+	_yard()
+	_junction(cable_end)
 	openings = openings.filter(func(opening: Dictionary) -> bool: return opening.built)
 	for child in get_children():
 		if child is OmniLight3D:
@@ -83,6 +105,15 @@ func setup(floor_at: Vector3, cable_end: Vector3) -> void:
 	_light_plants()
 	for light: Node in _natural.find_children("*", "Light3D", true, false):
 		light.set_meta(&"energy", (light as Light3D).light_energy)
+
+
+func centre_of(key: String) -> Vector3:
+	var room: Array = StationLayout.ROOMS[key]
+	return _origin + Vector3(room[1], FLOOR, room[2])
+
+
+func radius_of(key: String) -> float:
+	return StationLayout.ROOMS[key][3]
 
 
 ## Station lamps, lit panes and screens on or off. Growth keeps glowing either way.
@@ -116,7 +147,7 @@ func _wall(from: Vector3, to: Vector3, color: Color) -> Basis:
 	var length := from.distance_to(to)
 	var cuts: Array = []
 	for opening: Dictionary in openings:
-		if opening.built or length < 8.0 and not cuts.is_empty():
+		if opening.built or length < 5.5 and not cuts.is_empty():
 			continue
 		var at: Vector3 = opening.at
 		var reach := (at - from).dot(along)
@@ -124,7 +155,7 @@ func _wall(from: Vector3, to: Vector3, color: Color) -> Basis:
 			continue
 		var width := minf(opening.width, length - 0.4)
 		# A curved wall comes in short pieces: centre the window on its piece.
-		var middle := length * 0.5 if length < 8.0 else clampf(reach, width * 0.5 + 0.2, length - width * 0.5 - 0.2)
+		var middle := length * 0.5 if length < 5.5 else clampf(reach, width * 0.5 + 0.2, length - width * 0.5 - 0.2)
 		opening.built = true
 		opening.at = from + along * middle
 		opening.width = width
@@ -157,7 +188,7 @@ func _wall(from: Vector3, to: Vector3, color: Color) -> Basis:
 ## seabed beyond it.
 func _plan_openings() -> void:
 	openings.clear()
-	for key: String in ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var radius := radius_of(key)
 		if key == OBSERVATORY:
 			continue
@@ -175,7 +206,7 @@ func _plan_openings() -> void:
 			var bearing := TAU * step / 72.0
 			var out := Vector3(sin(bearing), 0, -cos(bearing))
 			var clear := _open_water(centre_of(key) + out * (radius + 3.0), key)
-			for link: Array in LINKS:
+			for link: Array in StationLayout.LINKS:
 				if key in link:
 					var way := centre_of(link[1] if link[0] == key else link[0]) - centre_of(key)
 					clear = clear and absf(angle_difference(bearing, atan2(way.x, -way.z))) > door + half + 0.1
@@ -197,20 +228,20 @@ func _plan_openings() -> void:
 				chosen.append(bearing)
 				var out := Vector3(sin(bearing), 0, -cos(bearing))
 				_add_opening(centre_of(key) + out * radius, out, width)
-	for link: Array in LINKS:
+	for link: Array in StationLayout.LINKS:
 		var a := centre_of(link[0])
 		var b := centre_of(link[1])
 		var way := (b - a).normalized()
 		var start := a + way * radius_of(link[0])
 		var end := b - way * radius_of(link[1])
-		var count := maxi(int(start.distance_to(end) / PORT_SPACING), 1)
+		var count := maxi(int(start.distance_to(end) / PANE_SPACING), 1)
 		for index in range(count):
 			var along := start.lerp(end, (index + 0.5) / count)
-			for flank: float in ([1.0, -1.0] if index % 2 == 0 else [-1.0, 1.0]):
+			for flank: float in [1.0, -1.0]:
 				var out := way.cross(Vector3.UP) * flank
 				if _open_water(along + out * (HALF + 3.0), "", link):
-					_add_opening(along + out * HALF, out, PORT_WIDTH)
-					break
+					# Every other pane carries a beam, side to side down the walkway.
+					_add_opening(along + out * HALF, out, PANE_WIDTH, (index + int(flank < 0.0)) % 2 == 0)
 
 
 ## A stretch of the observatory's wall: a low kerb, then glass to the foot of the dome.
@@ -227,20 +258,16 @@ func _glass_wall(from: Vector3, to: Vector3) -> Basis:
 	return turn
 
 
-## The observatory's dome is glazed like the garden's.
+## Glass domes over the rooms listed in the layout; the rest keep their solid roofs.
 func _roof(key: String, centre: Vector3, radius: float) -> void:
-	if key != OBSERVATORY:
+	if key not in StationLayout.GLASS_DOMES:
 		super(key, centre, radius)
 		return
 	var base := centre + Vector3.UP * (WALL_TOP - FLOOR)
 	var height := radius * 0.85
 	var panes := BlockoutMesh.new()
 	_shell(panes, base, radius, height, Color.WHITE, [] as Array[Vector2i], false)
-	# Matt, or every lamp in the station leaves a hot spot on the dome.
-	var clear := _glass.duplicate() as StandardMaterial3D
-	clear.roughness = 1.0
-	clear.metallic_specular = 0.0
-	panes.commit(roofs, "Glass_" + key, true, VIEW, clear)
+	panes.commit(roofs, "Glass_" + key, true, VIEW, _glass)
 	for segment in range(0, SEGMENTS, 2):
 		for ring in range(RINGS):
 			_build.column(_on_dome(base, radius, height, TAU * segment / SEGMENTS, float(ring) / RINGS),
@@ -252,29 +279,56 @@ func _roof(key: String, centre: Vector3, radius: float) -> void:
 	_commit("Roof_" + key, roofs)
 
 
-## The observatory gets seats facing out through the glass in place of the screens on the
-## wall. The office keeps its things off the west wall, with the desk under the windows.
+## Rooms whose fittings differ from WorldBase's for the same key.
 func _furnish(key: String, centre: Vector3, radius: float) -> void:
-	if key == OFFICE:
-		var desk := Transform3D(Basis.IDENTITY, centre + Vector3(-3.0, 0, 0))
-		_put(_build, desk, Vector3(0, 0.78, 0), Vector3(1.1, 0.1, 2.8), WOOD)
-		for end: float in [-1.2, 1.2]:
-			_put(_build, desk, Vector3(0, 0.37, end), Vector3(0.8, 0.74, 0.15), DARK)
-		_put(_build, desk, Vector3(1.3, 0.45, 0), Vector3(0.6, 0.1, 0.6), ORANGE)
-		_put(_screen, desk, Vector3(-0.2, 0.95, 0.9), Vector3(0.05, 0.25, 0.4), Color.WHITE)
-		var bed := Transform3D(Basis.IDENTITY, centre + Vector3(1.5, 0, 5.8))
-		_put(_build, bed, Vector3(0, 0.4, 0), Vector3(2.2, 0.4, 1.4), WOOD)
-		_put(_build, bed, Vector3(0, 0.7, 0), Vector3(2.1, 0.2, 1.3), CLOTH)
-		_shelves(Transform3D(Basis.IDENTITY, centre + Vector3(1.5, 0, -6.6)), 2.0)
-		_shelves(Transform3D(Basis(Vector3.UP, -PI / 2.0), centre + Vector3(6.8, 0, 0)), 2.0)
-		return
-	if key != OBSERVATORY:
-		super(key, centre, radius)
-		return
-	for bay in _bays(key, 0.62, 3.4, 5):
-		_put(_build, bay, Vector3(0, 0.35, 0), Vector3(3.0, 0.5, 1.0), CLOTH)
-		_put(_build, bay, Vector3(0, 0.9, 0.45), Vector3(3.0, 0.9, 0.25), CLOTH)
-	_post(_build, centre, 0.8, 1.1, WOOD, 10)
+	match key:
+		OBSERVATORY:
+			# Seats facing out through the glass.
+			for bay in _bays(key, 0.62, 3.4, 5):
+				_put(_build, bay, Vector3(0, 0.35, 0), Vector3(3.0, 0.5, 1.0), CLOTH)
+				_put(_build, bay, Vector3(0, 0.9, 0.45), Vector3(3.0, 0.9, 0.25), CLOTH)
+			_post(_build, centre, 0.8, 1.1, WOOD, 10)
+		OFFICE:
+			# Desk under the north windows; everything else kept off that wall.
+			var desk := Transform3D(Basis.IDENTITY, centre + Vector3(0, 0, -3.0))
+			_put(_build, desk, Vector3(0, 0.78, 0), Vector3(2.8, 0.1, 1.1), WOOD)
+			for end: float in [-1.2, 1.2]:
+				_put(_build, desk, Vector3(end, 0.37, 0), Vector3(0.15, 0.74, 0.8), DARK)
+			_put(_build, desk, Vector3(0, 0.45, 1.3), Vector3(0.6, 0.1, 0.6), ORANGE)
+			_put(_screen, desk, Vector3(0.9, 0.95, -0.2), Vector3(0.4, 0.25, 0.05), Color.WHITE)
+			_shelves(Transform3D(Basis(Vector3.UP, PI / 2.0), centre + Vector3(-6.8, 0, 0)), 2.4)
+			_shelves(Transform3D(Basis(Vector3.UP, -PI / 2.0), centre + Vector3(6.8, 0, 0)), 2.4)
+		"airlock":
+			# The shut hatch, with the suit-up benches kept clear of it.
+			var hatch := centre + Vector3(0, 1.7, radius - 0.45)
+			_build.column(hatch, hatch + Vector3.FORWARD * 0.3, 1.6, 1.6, ORANGE, 16)
+			_lit.column(hatch + Vector3.FORWARD * 0.3, hatch + Vector3.FORWARD * 0.36, 0.5, 0.5, Color.WHITE, 10)
+			for bay in _bays(key, 0.75, 2.2):
+				if bay.origin.z - centre.z < radius * 0.35:
+					_put(_build, bay, Vector3(0, 0.45, 0), Vector3(2.0, 0.12, 0.6), STEEL)
+					_put(_build, bay, Vector3(0, 0.2, 0), Vector3(1.8, 0.4, 0.1), DARK)
+		"dining":
+			# Tables in the room, and a simple galley along the west wall.
+			for bay in _bays(key, 0.5, 4.6, 5):
+				_table(bay, 3.8, true)
+				for plate in range(3):
+					_post(_build, bay * Vector3(-1.2 + plate * 1.2, 0.83, 0.15), 0.05, 0.2, LINEN)
+			for index in range(3):
+				var bearing := deg_to_rad(256.0 + index * 14.0)
+				var out := Vector3(sin(bearing), 0, -cos(bearing))
+				var at := Transform3D(Basis(out.cross(Vector3.UP), Vector3.UP, -out), centre + out * (radius - 1.1))
+				_put(_build, at, Vector3(0, 0.45, 0), Vector3(2.9, 0.9, 0.9), STEEL)
+				if index == 0:
+					for ring: float in [-0.6, 0.6]:
+						_post(_lit, at * Vector3(ring, 0.9, 0), 0.04, 0.3, Color.WHITE, 10)
+					_post(_build, at * Vector3(0.6, 0.94, 0), 0.45, 0.28, DARK, 10)
+				elif index == 1:
+					_put(_build, at, Vector3(0, 0.92, 0), Vector3(1.2, 0.06, 0.6), DARK)
+					_post(_build, at * Vector3(0, 0.9, -0.35), 0.5, 0.05, STEEL, 6)
+				else:
+					_put(_build, at, Vector3(0, 2.3, -0.25), Vector3(2.4, 0.9, 0.45), WOOD)
+		_:
+			super(key, centre, radius)
 
 
 ## With no wall to shade it, the growth round the observatory lights it directly.
@@ -300,10 +354,10 @@ func _light_observatory() -> void:
 func _from_station(at: Vector3) -> float:
 	var flat := Vector2(at.x, at.z)
 	var nearest := INF
-	for key: String in ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var middle := centre_of(key)
 		nearest = minf(nearest, flat.distance_to(Vector2(middle.x, middle.z)) - radius_of(key))
-	for link: Array in LINKS:
+	for link: Array in StationLayout.LINKS:
 		var a := centre_of(link[0])
 		var b := centre_of(link[1])
 		var closest := Geometry2D.get_closest_point_to_segment(flat, Vector2(a.x, a.z), Vector2(b.x, b.z))
@@ -314,11 +368,11 @@ func _from_station(at: Vector3) -> float:
 ## True away from every room and corridor, apart from the one named as its own.
 func _open_water(at: Vector3, own_room := "", own_link: Array = [], margin := 1.0) -> bool:
 	var flat := Vector2(at.x, at.z)
-	for key: String in ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var middle := centre_of(key)
 		if key != own_room and flat.distance_to(Vector2(middle.x, middle.z)) < radius_of(key) + margin:
 			return false
-	for link: Array in LINKS:
+	for link: Array in StationLayout.LINKS:
 		if link == own_link or own_room in link:
 			continue
 		var a := centre_of(link[0])
@@ -329,8 +383,8 @@ func _open_water(at: Vector3, own_room := "", own_link: Array = [], margin := 1.
 	return true
 
 
-func _add_opening(at: Vector3, out: Vector3, width: float) -> void:
-	openings.append({"at": at, "out": out, "width": width, "built": false})
+func _add_opening(at: Vector3, out: Vector3, width: float, beam := true) -> void:
+	openings.append({"at": at, "out": out, "width": width, "beam": beam, "built": false})
 
 
 ## Growth beyond each window, and the light it throws inside.
@@ -353,6 +407,8 @@ func _grow_outside() -> void:
 				var foot := bed + across * random.randf_range(-2.2, 2.2) + out * random.randf_range(-0.8, 2.0)
 				if _from_station(foot) > 1.8:
 					grounds.plant_any(foot, color, 4.0, ["polyps", "anemone", "fungus", "pods", "kelp", "lantern", "crystals"])
+		if not opening.beam:
+			continue
 		# A shadowed beam, so the wall and window frame shape what gets in.
 		var beam := SpotLight3D.new()
 		var from := at + out * 2.6 + Vector3.UP * 3.1
@@ -371,16 +427,11 @@ func _grow_outside() -> void:
 		_glow(bed + Vector3.UP * 2.4, color, 0.9, 4.5)
 
 
-## The plants already built indoors get a faint light of their own.
+## The specimen tanks in the lab get a faint light of their own.
 func _light_plants() -> void:
-	for bay in _bays("garden", 0.66, 5.5):
-		_glow(bay.origin + Vector3.UP * 3.0, PLANT_GLOW, 0.55, 8.0)
-	_glow(centre_of("garden") + Vector3.UP * 6.0, PLANT_GLOW, 0.8, 16.0)
 	var tanks := _bays("wetlab", 0.74, 2.8)
 	for index in range(0, tanks.size(), 2):
 		_glow(tanks[index].origin + Vector3.UP * 1.8, PLANT_GLOW, 0.5, 5.5)
-	for bay in _bays("drylab", 0.68, 3.0):
-		_glow(bay.origin + Vector3.UP * 1.4, PLANT_GLOW, 0.35, 4.0)
 	for light in _station_lights:
 		light.set_meta(&"energy", light.light_energy)
 

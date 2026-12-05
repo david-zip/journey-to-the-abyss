@@ -4,12 +4,11 @@ extends SceneTree
 
 ## Name, rooms in order. All start at the airlock and end in the survey room.
 const ROUTES: Array = [
-	["direct", ["airlock", "hub", "wetlab", "radio"]],
-	["crew", ["airlock", "stores", "kitchen", "dining", "hub", "wetlab", "radio"]],
-	["service", ["airlock", "locker", "workshop", "hub", "wetlab", "radio"]],
-	["service + generator", ["airlock", "locker", "workshop", "power", "workshop", "hub", "wetlab", "radio"]],
-	["crew, avoiding the hub", ["airlock", "stores", "kitchen", "dining", "common", "washroom",
-		"garden", "dead", "medbay", "isolation", "radio"]],
+	["direct", ["airlock", "hub", "radio"]],
+	["living side", ["airlock", "stores", "dining", "common", "radio"]],
+	["science side", ["airlock", "power", "wetlab", "vault", "radio"]],
+	["to the main office", ["airlock", "hub", "radio", "director"]],
+	["to quarters A", ["airlock", "stores", "dining", "quarters1"]],
 ]
 
 var _passed := 0
@@ -45,7 +44,7 @@ func _run() -> void:
 	_nav.build(base, space, DiverHarness.RADIUS + 0.02)
 	var unreached: Array[String] = []
 	var start := _walk.hatch_inside()
-	for key: String in WorldBase.ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var goal := base.centre_of(key)
 		if _nav.path([start, goal]).is_empty():
 			unreached.append(key)
@@ -55,7 +54,7 @@ func _run() -> void:
 	_nav.build(base, space, 0.6)
 	print("\nROUTES from the airlock to the survey room at %.1f m/s" % StationWalk.WALK_SPEED)
 	for route: Array in ROUTES:
-		await _walk_route(route[0], route[1], start, base.centre_of(StationWalk.SURVEY))
+		await _walk_route(route[0], route[1], start, base.centre_of(route[1].back()))
 
 	# The two suggested loops, walked end to end.
 	for number: int in StationWalk.LOOPS:
@@ -81,9 +80,9 @@ func _run() -> void:
 	var south := middle + Vector3(0, 0, 2.0)
 	var north := middle - Vector3(0, 0, 2.0)
 	var around := _nav.path([south, north])
-	_check(StationNav.length_of(around) > 60.0, "the barrier closes the direct corridor and leaves a way round")
-	await _walk_route("crew, direct corridor shut", ROUTES[1][1], start, base.centre_of(StationWalk.SURVEY))
-	await _walk_route("service, direct corridor shut", ROUTES[2][1], start, base.centre_of(StationWalk.SURVEY))
+	_check(StationNav.length_of(around) > 30.0, "the barrier closes the direct corridor and leaves a way round")
+	await _walk_route("living side, direct corridor shut", ROUTES[1][1], start, base.centre_of(StationWalk.SURVEY))
+	await _walk_route("science side, direct corridor shut", ROUTES[2][1], start, base.centre_of(StationWalk.SURVEY))
 
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -98,25 +97,25 @@ func _check_links(base: WorldBase) -> void:
 	for list: Array in rooms:
 		for index in range(list.size() - 1):
 			var pair := [list[index], list[index + 1]]
-			if pair not in WorldBase.LINKS and [pair[1], pair[0]] not in WorldBase.LINKS:
+			if pair not in StationLayout.LINKS and [pair[1], pair[0]] not in StationLayout.LINKS:
 				bad.append("%s-%s" % pair)
 	_check(bad.is_empty(), "routes only use corridors that exist: %s" % ", ".join(bad))
 
 	print("ROOMS (across, doors)")
-	for key: String in WorldBase.ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var doors := 0
-		for link: Array in WorldBase.LINKS:
+		for link: Array in StationLayout.LINKS:
 			doors += 1 if key in link else 0
-		print("  %-20s %3.0f m  %d" % [WorldBase.ROOMS[key][0], base.radius_of(key) * 2.0, doors])
+		print("  %-20s %3.0f m  %d" % [StationLayout.ROOMS[key][0], base.radius_of(key) * 2.0, doors])
 	print("CORRIDORS (clear run between rooms)")
 	var total := 0.0
-	for link: Array in WorldBase.LINKS:
+	for link: Array in StationLayout.LINKS:
 		var run := base.centre_of(link[0]).distance_to(base.centre_of(link[1])) - base.radius_of(link[0]) - base.radius_of(link[1])
 		total += run
 		print("  %-10s %-10s %5.1f m" % [link[0], link[1], run])
 	print("  total %.0f m" % total)
 	print("HUB DOORS (compass bearing)")
-	for link: Array in WorldBase.LINKS:
+	for link: Array in StationLayout.LINKS:
 		if "hub" in link:
 			var other: String = link[1] if link[0] == "hub" else link[0]
 			var way := base.centre_of(other) - base.centre_of("hub")
@@ -158,9 +157,9 @@ func _check_keys(base: WorldBase) -> void:
 		_press(pair[0])
 		_check(flipped and pair[1].visible == shown, "%s toggles and toggles back" % OS.get_keycode_string(pair[0]))
 	var stuck: Array[String] = []
-	for index in range(WorldBase.ROOMS.size()):
+	for index in range(StationLayout.ROOMS.size()):
 		_press(KEY_J)
-		var key: String = WorldBase.ROOMS.keys()[index]
+		var key: String = StationLayout.ROOMS.keys()[index]
 		for tick in range(20):
 			await physics_frame
 		var from := _walk.diver.global_position
@@ -216,7 +215,7 @@ func _check_windows(space: PhysicsDirectSpaceState3D) -> void:
 			open.append("%s -> %s" % [at, "nothing" if hit.is_empty() else String(hit.collider.name)])
 	var without: Array[String] = []
 	var counts := PackedStringArray()
-	for key: String in WorldBase.ROOMS:
+	for key: String in StationLayout.ROOMS:
 		if key == StationBase.OBSERVATORY:
 			continue
 		var middle := base.centre_of(key)
@@ -234,7 +233,7 @@ func _check_windows(space: PhysicsDirectSpaceState3D) -> void:
 	var left := base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
 	var glowing := base._glow_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
 	print("POWER station lights %d on, %d with power off; %d growth lights" % [lamps, left, glowing])
-	_check(not base.powered and left == 2 and glowing == base._glow_lights.size() and glowing > 0,
+	_check(not base.powered and left == 1 and glowing == base._glow_lights.size() and glowing > 0,
 		"P cuts the station lamps and keeps the growth lights")
 	_press(KEY_P)
 	_check(base.powered and base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size() == lamps,
@@ -254,7 +253,7 @@ func _check_grounds(space: PhysicsDirectSpaceState3D) -> void:
 	var centre := base.centre_of(StationBase.OBSERVATORY)
 	var solid: Array[String] = []
 	var ways: Array[Vector3] = [Vector3.UP]
-	for bearing: float in [55.0, 130.0, 160.0, 190.0, 260.0, 340.0]:
+	for bearing: float in [0.0, 40.0, 150.0, 230.0, 290.0, 330.0]:
 		ways.append(Vector3(sin(deg_to_rad(bearing)), 0, -cos(deg_to_rad(bearing))))
 	for way in ways:
 		# Upward from beside the crown, where the ribs meet.
@@ -267,8 +266,8 @@ func _check_grounds(space: PhysicsDirectSpaceState3D) -> void:
 			solid.append("%s -> %s" % [way, name])
 	_check(solid.is_empty(), "the observatory is glass all round and overhead: %s" % ", ".join(solid))
 	var office := base.centre_of(StationBase.OFFICE)
-	var eye := office + Vector3(-base.radius_of(StationBase.OFFICE) - 0.6, 1.8, 0)
-	var dig := base._origin + Vector3(StationGrounds.DIG.x - 8.0, 6.0, StationGrounds.DIG.y)
+	var eye := office + Vector3(0, 1.8, -base.radius_of(StationBase.OFFICE) - 0.6)
+	var dig := base._origin + Vector3(StationGrounds.DIG.x, 6.0, StationGrounds.DIG.y - 8.0)
 	var sight := PhysicsRayQueryParameters3D.create(eye, dig, 1)
 	var blocking := space.intersect_ray(sight)
 	var clear := blocking.is_empty() or eye.distance_to(blocking.position) > 20.0
@@ -310,7 +309,7 @@ func _check_clearances(base: WorldBase, space: PhysicsDirectSpaceState3D) -> voi
 	var lowest_at := ""
 	var steps: Array[float] = []
 	var gaps := 0
-	for link: Array in WorldBase.LINKS:
+	for link: Array in StationLayout.LINKS:
 		var a := base.centre_of(link[0])
 		var b := base.centre_of(link[1])
 		var way := (b - a).normalized()

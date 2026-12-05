@@ -7,33 +7,27 @@ const FOLDER := "res://.godot/station/"
 ## Label, room stood in, doorway or point looked towards, metres back from the middle
 ## towards that point's opposite side, work lights.
 const STILLS: Array = [
-	["airlock_north", "airlock", "hub", 3.5, false],
-	["airlock_hatch", "airlock", "south", -1.0, false],
-	["hub_from_airlock", "hub", "wetlab", 0.0, false],
-	["hub_entry", "hub", "north", 16.0, false],
-	["dining", "dining", "hub", -12.0, false],
-	["kitchen", "kitchen", "dining", -7.0, false],
-	["stores", "stores", "kitchen", -5.0, false],
-	["common", "common", "dining", -9.0, false],
-	["quarters", "quarters1", "common", -8.0, false],
-	["wetlab", "wetlab", "hub", -10.0, false],
-	["survey", "radio", "wetlab", -7.0, false],
-	["generator", "power", "workshop", -8.0, false],
-	["vault", "vault", "radio", -15.0, false],
-	["garden", "garden", "hub", -18.0, false],
-	["breach", "dead", "medbay", -9.0, false],
+	["airlock_north", "airlock", "hub", 3.0, false],
+	["hub_from_airlock", "hub", "radio", 6.0, false],
+	["dining", "dining", "hub", -11.0, false],
+	["lab", "wetlab", "hub", -8.0, false],
+	["control", "radio", "hub", -7.0, false],
+	["relic", "vault", "wetlab", -9.0, false],
+	["storage", "stores", "airlock", -6.0, false],
+	["generator", "power", "airlock", -7.0, false],
+	["quarters", "quarters1", "dining", -6.0, false],
 ]
 ## Label, room, compass bearing to look, metres from the middle that way.
 const DARK_STILLS: Array = [
-	["dark_dining", "dining", 0.0, 2.0], ["dark_common", "common", 178.0, 0.0], ["dark_airlock", "airlock", 180.0, -4.0],
-	["dark_hub", "hub", 190.0, -4.0], ["dark_quarters", "quarters1", 225.0, 3.0], ["dark_garden", "garden", 150.0, -14.0],
-	["dark_wetlab", "wetlab", 45.0, -5.0], ["dark_kitchen", "kitchen", 320.0, -5.0],
+	["dark_dining", "dining", 270.0, -6.0], ["dark_hub", "hub", 0.0, -8.0], ["dark_airlock", "airlock", 180.0, -3.0],
+	["dark_control", "radio", 0.0, -6.0], ["dark_lab", "wetlab", 90.0, -6.0], ["dark_relic", "vault", 45.0, -9.0],
+	["dark_storage", "stores", 225.0, -4.0], ["dark_generator", "power", 135.0, -5.0], ["dark_quarters", "quarters1", 270.0, -3.0],
 ]
 ## Views of the new work: label, east, height, south, compass bearing, degrees up.
 const VIEWS: Array = [
-	["office", -149.0, 1.05, -3.0, 270.0, 0.0], ["dig", -166.0, 0.05, 6.0, 280.0, 6.0],
-	["observatory", -92.0, 1.05, -8.0, 180.0, 8.0], ["observatory_up", -92.0, 1.05, 0.0, 150.0, 40.0],
-	["outside_south", 0.0, 0.05, 108.0, 335.0, 4.0], ["outside_west", -10.0, 0.05, 102.0, 300.0, 2.0],
+	["office", 0.0, 1.05, -57.0, 0.0, 0.0], ["dig", 8.0, 0.05, -76.0, 350.0, 8.0],
+	["observatory", -26.0, 1.05, -32.0, 315.0, 8.0], ["observatory_up", -30.0, 1.05, -36.0, 300.0, 40.0],
+	["outside_south", 0.0, 0.05, 66.0, 345.0, 4.0], ["dining_up", -30.0, 1.05, 0.0, 270.0, 25.0],
 ]
 
 var _walk: StationWalk
@@ -63,13 +57,13 @@ func _captures() -> void:
 	_walk.set_process_unhandled_input(false)
 	await _save("outside")
 	_walk._map.visible = true
-	_walk.diver.place(_walk.base.centre_of("hub") + Vector3(8, 0.05, 8), 45.0)
+	_walk.diver.place(_walk.base.centre_of("hub") + Vector3(5, 0.05, 5), 45.0)
 	await _save("plan")
 	_walk._map.visible = false
 	for still: Array in STILLS:
 		var centre := base.centre_of(still[1])
 		var way := Vector3.BACK if still[2] == "south" else Vector3.FORWARD
-		if still[2] in WorldBase.ROOMS:
+		if still[2] in StationLayout.ROOMS:
 			way = (base.centre_of(still[2]) - centre).normalized()
 		# Stand `back` metres from the middle: positive is away from what is looked at.
 		var back: float = still[3]
@@ -101,7 +95,7 @@ func _captures() -> void:
 			_walk.diver.place(feet, still[2])
 			await _save(still[0] if dark else String(still[0]).replace("dark_", "lit_"))
 		# Part way along the ported corridor from the airlock.
-		_walk.diver.place(Vector3(0, 1.05, 45), 20.0)
+		_walk.diver.place(Vector3(0, 1.05, 20), 0.0)
 		await _save("dark_corridor" if dark else "lit_corridor")
 
 

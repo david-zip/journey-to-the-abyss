@@ -217,6 +217,13 @@ get around by the light of bioluminescent plants and by outside light seeping in
 windows. Today the station's own lamps are on everywhere and the plants glow without
 lighting anything.
 
+**Decided, trial built in the station walk only (5 December 2026):** The base is big but
+efficient, replacing the 22-room plan above. It has an observatory, main office, science
+lab, control room, relic room, two sleeping quarters, a large dining space with a simple
+kitchen, storage and a generator room. It has more glass domes, and more glass along the
+walkways because the owner likes the light seeping in. The trial plan adds an airlock and a
+small hub: [layout](STATION_WALK.md#the-compact-base). The built shell is not yet changed.
+
 **Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
 speeds are open. The owner found 1.4 m/s too slow; the station walk now tries 2.4 m/s dry and
@@ -224,26 +231,14 @@ speeds are open. The owner found 1.4 m/s too slow; the station walk now tries 2.
 
 **Decided, trial built in the station walk only:**
 
-- One dome is full glass, an observatory. **Proposed:** the common room.
+- One dome is full glass, an observatory.
 - The ground outside is not empty: the other kinds of flora and left-behind equipment.
 - The main office looks out on an excavation site with eldritch ruins like the cavern's.
-  **Proposed:** the director's room as the office, with the site to the west.
+  **Proposed:** the office at the north end, with the site beyond it.
 
 **Decided, trial placements in the station walk only:** The base has more windows and ways to view the outside (owner,
 5 December 2026). The shared base has none to look through: the lit panes sit on the outer faces
 of solid walls, and the only views out are up through the garden and vault domes.
-
-**Proposed** placements (the walk test now puts windows in every room and down the
-corridors, since the first set left much of the base black):
-
-| Where | Window | What it adds |
-| --- | --- | --- |
-| Airlock | Facing south beside the hatch | A last look at where the sub was left |
-| Dining hall, common room | Wide observation windows on an outer wall | A reason to cross the room, and a sense that people sat there |
-| Crew quarters, director's room | A small port by a bunk or desk | Something personal, and exposure to whatever is outside |
-| Long corridors (airlock to hub, hub to garden, medical bay to breach) | A run of ports on one side | Breaks up the repetition; masts and docking collar become bearings |
-| Hub | A view up or out towards the airlock side | Helps tell the six doors apart |
-| Records and radio | One window towards the cavern | A look back along the way in; later, a place to see the angler |
 
 The shell is `scenes/world/world_base.gd`. Window glass has to stay solid on physics
 layer 1. What is lit outside decides whether a window shows anything but black, so judge

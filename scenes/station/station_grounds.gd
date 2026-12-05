@@ -1,7 +1,7 @@
 class_name StationGrounds
 extends Node3D
 ## The seabed round the station in the walk test: growth, left-behind gear and an
-## excavation of eldritch stonework west of the director's office. The plant shapes are
+## excavation of eldritch stonework north of the main office. The plant shapes are
 ## WorldGrowth's and the gear and stonework WorldRuins', reused without changing them.
 
 ## Colours: calm blue, amber and violet; near the stones the writing's green.
@@ -14,19 +14,21 @@ const FLORA: Dictionary = {
 	"coil": [0.7, 2.0, 4.5], "toadstool": [0.5, 3.5, 10.0],
 }
 const STEP := 4.6
-const REACH := 30.0
+const REACH := 28.0
 ## The excavation, in metres from the hub (east, south), and the ground kept open for
 ## the view of it from the office.
-const DIG := Vector2(-192, -3)
-const VIEWSHED := Rect2(-232, -27, 74, 48)
+const DIG := Vector2(0, -100)
+const VIEWSHED := Rect2(-24, -140, 48, 69)
+## Metres east and south of the hub that growth may be scattered over.
+const SPREAD := Rect2(-100, -130, 180, 200)
 ## Left-behind gear as [what, east, south, degrees].
 const GEAR: Array = [
-	["camp", -62, 86, 20], ["sled", -19, 90, 75], ["crates", 17, 89, -30], ["dead_lamp", -9, 98, 0],
-	["basket", -24, 27, 40], ["lift_bag", 66, 28, 0], ["rack", -26, -30, 15], ["canister", 27, -22, 60],
-	["toppled", 62, -97, 10], ["drone", 108, 40, 130], ["basket", 106, -44, -20], ["stakes", -108, 58, 0],
-	["crates", 146, -34, 55], ["sled", 56, 82, -60], ["dead_lamp", 104, 70, 0], ["canister", -70, -66, -15],
-	["crates", -116, -64, 100], ["lift_bag", -108, 44, 0], ["rack", 40, -92, -40], ["toppled", -40, 74, 150],
-	["canister", 100, 22, 20], ["crates", -22, -104, 5],
+	["camp", -50, 58, 20], ["sled", -16, 52, 75], ["crates", 15, 54, -30], ["dead_lamp", -8, 64, 0],
+	["basket", -48, 38, 40], ["lift_bag", 52, 22, 0], ["rack", 58, -8, 15], ["canister", 54, -52, 60],
+	["toppled", 24, -60, 10], ["drone", -50, -50, 130], ["basket", -76, 2, -20], ["stakes", -80, -44, 0],
+	["crates", 56, -22, 55], ["sled", 46, 46, -60], ["dead_lamp", -80, 34, 0], ["canister", -26, -66, -15],
+	["crates", -66, -40, 100], ["lift_bag", -40, 56, 0], ["rack", 20, -76, -40], ["toppled", 32, 60, 150],
+	["canister", 14, -50, 20], ["crates", -44, 22, 5],
 ]
 
 var growth := WorldGrowth.new()
@@ -100,16 +102,16 @@ func finish() -> void:
 
 
 func _scatter() -> void:
-	var east := -180.0
-	while east < 170.0:
-		var south := -138.0
-		while south < 108.0:
+	var east := SPREAD.position.x
+	while east < SPREAD.end.x:
+		var south := SPREAD.position.y
+		while south < SPREAD.end.y:
 			var offset := Vector2(east + _random.randf_range(-2.0, 2.0), south + _random.randf_range(-2.0, 2.0))
 			south += STEP
 			var at := _origin + Vector3(offset.x, 0, offset.y)
 			var away: float = _clearance.call(at)
 			# Keep the office view and the walk from the start to the hatch open.
-			var approach := absf(offset.x) < 5.0 and offset.y > 70.0
+			var approach := absf(offset.x) < 5.0 and offset.y > 36.0
 			if away < 2.0 or away > REACH or approach or VIEWSHED.has_point(offset) or _random.randf() < 0.18:
 				continue
 			var color := CALM[_random.randi() % CALM.size()]
@@ -160,54 +162,56 @@ func _commit(label: String) -> void:
 ## gear round it. Tallest at the back, so it reads from the office windows.
 func _excavation() -> void:
 	var centre := _origin + Vector3(DIG.x, 0, DIG.y)
-	var along := Vector3.BACK
-	ruins._arch(centre + Vector3(-8, 0, 0), along, 22.0, 15.0, 1.7)
-	ruins._arch(centre + Vector3(-22, 0, -12), Vector3(0.4, 0, 1).normalized(), 14.0, 9.0, 1.1, 0.55)
-	ruins._arch(centre + Vector3(-17, 0, 15), Vector3(-0.3, 0, 1).normalized(), 11.0, 7.0, 0.9)
+	# Offsets below are as seen from +x; the office is to the south.
+	var face := Basis(Vector3.UP, -PI / 2.0)
+	var at := func(offset: Vector3) -> Vector3: return centre + face * offset
+	ruins._arch(at.call(Vector3(-8, 0, 0)), face * Vector3.BACK, 22.0, 15.0, 1.7)
+	ruins._arch(at.call(Vector3(-22, 0, -12)), face * Vector3(0.4, 0, 1).normalized(), 14.0, 9.0, 1.1, 0.55)
+	ruins._arch(at.call(Vector3(-17, 0, 15)), face * Vector3(-0.3, 0, 1).normalized(), 11.0, 7.0, 0.9)
 	_commit("DigArches")
-	ruins._carved_stone(centre + Vector3(3, -1.5, -9), Basis(Vector3.UP, PI / 2.0))
-	ruins._carved_stone(centre + Vector3(-3, -3.0, 8), Basis(Vector3.UP, PI / 2.0 + 0.3))
+	ruins._carved_stone(at.call(Vector3(3, -1.5, -9)), face * Basis(Vector3.UP, PI / 2.0))
+	ruins._carved_stone(at.call(Vector3(-3, -3.0, 8)), face * Basis(Vector3.UP, PI / 2.0 + 0.3))
 	_commit("DigStones")
-	ruins._fallen(centre + Vector3(8, -0.8, 6), Basis(Vector3.UP, 1.1))
+	ruins._fallen(at.call(Vector3(8, -0.8, 6)), face * Basis(Vector3.UP, 1.1))
 	_commit("DigFallen")
 	# The survey grid: stakes joined by lines.
 	var steel := WorldRuins.STEEL
 	for column in range(5):
 		for row in range(7):
-			var foot := centre + Vector3(-2.0 + column * 3.5, 0, -10.5 + row * 3.5)
-			ruins._build.column(foot, foot + Vector3.UP * 1.1, 0.07, 0.07, steel, 4)
+			var foot := Vector3(-2.0 + column * 3.5, 0, -10.5 + row * 3.5)
+			ruins._build.column(at.call(foot), at.call(foot + Vector3.UP * 1.1), 0.07, 0.07, steel, 4)
 			if column < 4:
-				ruins._build.column(foot + Vector3.UP, foot + Vector3(3.5, 1.0, 0), 0.025, 0.025, WorldRuins.PAINT, 3)
+				ruins._build.column(at.call(foot + Vector3.UP), at.call(foot + Vector3(3.5, 1.0, 0)), 0.025, 0.025, WorldRuins.PAINT, 3)
 			if row < 6:
-				ruins._build.column(foot + Vector3.UP, foot + Vector3(0, 1.0, 3.5), 0.025, 0.025, WorldRuins.PAINT, 3)
+				ruins._build.column(at.call(foot + Vector3.UP), at.call(foot + Vector3(0, 1.0, 3.5)), 0.025, 0.025, WorldRuins.PAINT, 3)
 	_commit("DigGrid")
 	# Spoil heaped along both sides of the cut.
 	for side: float in [-1.0, 1.0]:
 		for heap in range(9):
-			var at := centre + Vector3(-16.0 + heap * 3.6, 0.2, side * _random.randf_range(18.0, 21.0))
-			ruins._build.rock(at, Vector3(2.6, _random.randf_range(0.9, 2.2), 2.2), Color(0.09, 0.10, 0.09, 0.6), heap + int(side) * 20, 0.3)
+			var spot: Vector3 = at.call(Vector3(-16.0 + heap * 3.6, 0.2, side * _random.randf_range(18.0, 21.0)))
+			ruins._build.rock(spot, Vector3(2.4, _random.randf_range(0.9, 2.2), 2.4), Color(0.09, 0.10, 0.09, 0.6), heap + int(side) * 20, 0.3)
 	_commit("DigSpoil")
 	# Scaffold against the great arch's nearer foot.
-	var stand := centre + Vector3(-4, 0, -11)
+	var stand := Vector3(-4, 0, -11)
 	for corner: Vector3 in [Vector3(-2, 0, -2), Vector3(2, 0, -2), Vector3(2, 0, 2), Vector3(-2, 0, 2)]:
-		ruins._build.column(stand + corner, stand + corner + Vector3.UP * 9.0, 0.15, 0.15, WorldRuins.PAINT, 4)
+		ruins._build.column(at.call(stand + corner), at.call(stand + corner + Vector3.UP * 9.0), 0.15, 0.15, WorldRuins.PAINT, 4)
 	for level: float in [3.0, 6.0, 9.0]:
-		ruins._build.box(stand + Vector3.UP * level, Vector3(4.4, 0.18, 4.4), steel)
+		ruins._build.box(at.call(stand + Vector3.UP * level), Vector3(4.4, 0.18, 4.4), steel)
 	_commit("DigScaffold")
-	ruins._lift_bag(centre + Vector3(10, 0, -8), 5.0)
-	ruins._crates(centre + Vector3(15, 0, 12), Basis(Vector3.UP, 2.0))
-	ruins._rack(centre + Vector3(16, 0.8, -13), Basis(Vector3.UP, PI / 2.0))
-	ruins._sled(centre + Vector3(19, 0, 6), Basis(Vector3.UP, 0.4))
+	ruins._lift_bag(at.call(Vector3(10, 0, -8)), 5.0)
+	ruins._crates(at.call(Vector3(15, 0, 12)), face * Basis(Vector3.UP, 2.0))
+	ruins._rack(at.call(Vector3(16, 0.8, -13)), face * Basis(Vector3.UP, PI / 2.0))
+	ruins._sled(at.call(Vector3(19, 0, 6)), face * Basis(Vector3.UP, 0.4))
 	_commit("DigGear")
-	ruins._lamp(centre + Vector3(13, 0, -2), true, 26.0)
+	ruins._lamp(at.call(Vector3(13, 0, -2)), true, 26.0)
 	_commit("DigLamp")
 	# The writing's own light on the stones.
 	for spot: Vector3 in [Vector3(-3, 7, -6), Vector3(-5, 11, 5), Vector3(-20, 5, -10), Vector3(2, 4, 3), Vector3(-15, 4, 14)]:
-		ruins._light(centre + spot, WorldRuins.SIGN, 2.2, 20.0)
+		ruins._light(at.call(spot), WorldRuins.SIGN, 2.2, 20.0)
 	# What grows here is held by the stones: larger, coiled and green.
 	for index in range(60):
-		var at := centre + Vector3(_random.randf_range(-24.0, 12.0), 0, _random.randf_range(-20.0, 20.0))
+		var spot: Vector3 = at.call(Vector3(_random.randf_range(-24.0, 12.0), 0, _random.randf_range(-20.0, 20.0)))
 		if index % 3 == 0:
-			plant("coil", at, _random.randf_range(1.5, 4.5), WRONG, 0.85)
+			plant("coil", spot, _random.randf_range(1.5, 4.5), WRONG, 0.85)
 		else:
-			plant("veins", at, _random.randf_range(1.2, 2.8), WRONG, 0.85)
+			plant("veins", spot, _random.randf_range(1.2, 2.8), WRONG, 0.85)

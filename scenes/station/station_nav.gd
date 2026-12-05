@@ -4,10 +4,10 @@ extends RefCounted
 ## person-sized capsule. Used by the checks to plan walks for the real walker.
 
 const CELL := 0.4
-const WEST := -170.0
-const NORTH := -125.0
-const EAST := 158.0
-const SOUTH := 80.0
+const WEST := -80.0
+const NORTH := -80.0
+const EAST := 60.0
+const SOUTH := 48.0
 
 var grid := AStarGrid2D.new()
 var floor_y: float
@@ -101,11 +101,11 @@ static func length_of(points: PackedVector3Array) -> float:
 ## Cells over a room deck or a corridor deck.
 func _floor_cells(base: WorldBase, radius: float) -> Array:
 	var cells: Dictionary = {}
-	for key: String in WorldBase.ROOMS:
+	for key: String in StationLayout.ROOMS:
 		var middle := base.centre_of(key)
 		var reach := base.radius_of(key)
 		_add_cells(cells, middle, middle, reach)
-	for link: Array in WorldBase.LINKS:
+	for link: Array in StationLayout.LINKS:
 		_add_cells(cells, base.centre_of(link[0]), base.centre_of(link[1]), WorldBase.HALF - radius * 0.5)
 	return cells.keys()
 
