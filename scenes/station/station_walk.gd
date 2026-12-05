@@ -16,10 +16,10 @@ const SLOW_FRAME := 0.025
 
 ## Out by one side of the station and back by the other, taking in the main office.
 const LOOPS: Dictionary = {
-	1: ["airlock", "dining", "common", "radio", "director", "radio",
+	1: ["airlock", "kitchen", "dining", "common", "radio", "director", "radio",
 		"vault", "wetlab", "power", "stores", "airlock"],
 	2: ["airlock", "stores", "power", "wetlab", "vault", "radio", "director", "radio",
-		"common", "dining", "airlock"],
+		"common", "dining", "kitchen", "airlock"],
 }
 const LOOP_NAMES: Dictionary = {1: "out by living, back by science and utility", 2: "out by utility and science, back by living"}
 ## Proposed places for later story pieces: room, label.

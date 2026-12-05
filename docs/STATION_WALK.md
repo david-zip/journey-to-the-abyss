@@ -60,7 +60,7 @@ $walk = "$env:USERPROFILE\Documents\journey-to-the-abyss-station"
 
 ## The compact base
 
-12 rooms and 15 corridors, about 140 m by 105 m, on one floor. The 22-room shell was about
+13 rooms and 16 corridors, about 140 m by 105 m, on one floor. The 22-room shell was about
 300 m by 190 m.
 
 ```
@@ -69,22 +69,23 @@ $walk = "$env:USERPROFILE\Documents\journey-to-the-abyss-station"
    Observatory ------ Control room ------ Relic room
         |                  |                   |
 Quarters --- Dining ----- Hub ------------ Science lab
-              \            |                                   `------- Airlock ---- Storage ---- Generator
+(A and B)   & lounge       |                                    |          |                                  Kitchen -- Airlock ---- Storage ---- Generator
 ```
 
 | Wing | Rooms | Why together |
 | --- | --- | --- |
 | Entry, south | Airlock 16 m, hub 24 m | One hub door to each wing |
 | Utility, south-east | Storage 18 m, generator 20 m | Side by side, by the airlock, furthest from the beds |
-| Living, west | Dining and galley 30 m, observatory 28 m, two sleeping quarters 16 m | Quarters open off the dining room |
+| Living, west | Dining hall and lounge 30 m, kitchen 18 m, observatory 28 m, two sleeping quarters 16 m | Kitchen next to the tables and near the airlock for supplies; quarters open off the hall |
 | Science, east | Science lab 24 m, relic room 24 m | The lab is next to the relics, and has power beside it |
 | Command, north | Control room 20 m, main office 18 m | The office looks over the excavation |
 
-An outer ring runs airlock → dining → observatory → control → relic → lab → generator →
+An outer ring runs airlock → kitchen → dining → observatory → control → relic → lab → generator →
 storage → airlock. The hub is the one room added to the owner's list, besides the airlock.
 
-Dining, observatory, office, lab and relic room have glass domes; the observatory's walls
-are glass too. **Windows:** 97. Two or three per room, and the walkways glazed down both
+The dining hall has tables on the kitchen side and sofas and a screen toward the
+observatory. Dining, observatory, office, lab and relic room have glass domes; the observatory's walls
+are glass too. **Windows:** 99. Two or three per room, and the walkways glazed down both
 sides with a pane about every 4 m. Every other walkway pane carries the shadow-casting beam
 that throws light inside. Glass is solid on physics layer 1.
 
@@ -97,7 +98,7 @@ Press **F** at the hatch, then **1**. The text names the next room.
 
 | Leg | Walk |
 | --- | --- |
-| Out, living | Airlock → dining → observatory → control room |
+| Out, living | Airlock → kitchen → dining hall → observatory → control room |
 | Office | → main office and back |
 | Back, science and utility | Relic room → science lab → generator room → storage → airlock |
 
@@ -121,7 +122,7 @@ Press **M** to see them. All are proposals.
 
 | Piece | Room |
 | --- | --- |
-| Expedition log | Dining room, in the living wing |
+| Expedition log | Dining hall, in the living wing |
 | Generator | Generator room, in the utility wing |
 | Flooded compartment | Sleeping quarters B, a dead end, so flooding it costs no route |
 | Temple chart | Main office, past the control room |
@@ -141,9 +142,9 @@ engine warning, `Jolt Physics job system exceeded the maximum number of jobs`.
 | Route at 3.5 m/s, shortest path | Distance | Time |
 | --- | ---: | ---: |
 | Straight (airlock, hub, control) | 74 m | 0:21 |
-| Living side (dining, observatory, control) | 111 m | 0:32 |
+| Living side (kitchen, dining, observatory, control) | 124 m | 0:36 |
 | Science side (storage, generator, lab, relic, control) | 138 m | 0:40 |
-| Either full loop, with the office | 289 m | 1:23 |
+| Either full loop, with the office | 301 m | 1:26 |
 
 The two sides share no room before the control room.
 
@@ -159,11 +160,11 @@ The two sides share no room before the control room.
 ```
 
 Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421, station power on, the real walker
-walking all of loop 1: 44,222 frames over 82 s.
+walking all of loop 1: 31,145 frames over 86 s.
 
 | Mean | 99th percentile | Worst | Frames over 16.7 ms |
 | ---: | ---: | ---: | ---: |
-| 1.86 ms (536 fps) | 3.83 ms | 6.27 ms | 0 |
+| 2.76 ms (362 fps) | 4.27 ms | 8.86 ms | 0 |
 
 Load hitches are not covered, nor is the power-off view or play with vsync on.
 

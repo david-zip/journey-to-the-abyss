@@ -11,7 +11,7 @@ const OBSERVATORY := "common"
 const OFFICE := "director"
 const OFFICE_BEARINGS: Array[float] = [340.0, 0.0, 20.0]
 ## Compass bearings, per room, kept solid: the hatch, and screens or counters on the wall.
-const SOLID: Dictionary = {"airlock": [[155.0, 205.0]], "dining": [[248.0, 292.0]]}
+const SOLID: Dictionary = {"airlock": [[155.0, 205.0]], "dining": [[318.0, 342.0], [22.0, 38.0]]}
 ## The walkways are glazed down both sides: a pane about every this many metres.
 const PANE_SPACING := 3.8
 const PANE_WIDTH := 2.8
@@ -308,27 +308,38 @@ func _furnish(key: String, centre: Vector3, radius: float) -> void:
 					_put(_build, bay, Vector3(0, 0.45, 0), Vector3(2.0, 0.12, 0.6), STEEL)
 					_put(_build, bay, Vector3(0, 0.2, 0), Vector3(1.8, 0.4, 0.1), DARK)
 		"dining":
-			# Tables in the room, and a simple galley along the west wall.
-			for bay in _bays(key, 0.5, 4.6, 5):
-				_table(bay, 3.8, true)
+			# Placed by hand in the wedges between the five doorways: tables on the kitchen
+			# side, as [bearing, metres from the middle], and the lounge by the observatory.
+			for spot: Vector2 in [Vector2(135, 6.5), Vector2(117, 10.5), Vector2(153, 10.5), Vector2(210, 10.0)]:
+				var table := _on_wall(centre, spot.y, spot.x)
+				_table(table, 3.8, true)
 				for plate in range(3):
-					_post(_build, bay * Vector3(-1.2 + plate * 1.2, 0.83, 0.15), 0.05, 0.2, LINEN)
-			for index in range(3):
-				var bearing := deg_to_rad(256.0 + index * 14.0)
-				var out := Vector3(sin(bearing), 0, -cos(bearing))
-				var at := Transform3D(Basis(out.cross(Vector3.UP), Vector3.UP, -out), centre + out * (radius - 1.1))
-				_put(_build, at, Vector3(0, 0.45, 0), Vector3(2.9, 0.9, 0.9), STEEL)
-				if index == 0:
-					for ring: float in [-0.6, 0.6]:
-						_post(_lit, at * Vector3(ring, 0.9, 0), 0.04, 0.3, Color.WHITE, 10)
-					_post(_build, at * Vector3(0.6, 0.94, 0), 0.45, 0.28, DARK, 10)
-				elif index == 1:
-					_put(_build, at, Vector3(0, 0.92, 0), Vector3(1.2, 0.06, 0.6), DARK)
-					_post(_build, at * Vector3(0, 0.9, -0.35), 0.5, 0.05, STEEL, 6)
-				else:
-					_put(_build, at, Vector3(0, 2.3, -0.25), Vector3(2.4, 0.9, 0.45), WOOD)
+					_post(_build, table * Vector3(-1.2 + plate * 1.2, 0.83, 0.15), 0.05, 0.2, LINEN)
+			# Two sofas facing across a low table, and one facing the screen.
+			_sofa(_on_wall(centre, 11.4, 45.0))
+			_sofa(_on_wall(centre, 7.0, 45.0).rotated_local(Vector3.UP, PI))
+			_put(_build, _on_wall(centre, 9.2, 45.0), Vector3(0, 0.3, 0), Vector3(1.8, 0.1, 0.9), WOOD)
+			_sofa(_on_wall(centre, 8.5, 330.0).rotated_local(Vector3.UP, PI))
+			_put(_build, _on_wall(centre, 10.6, 330.0), Vector3(0, 0.3, 0), Vector3(1.4, 0.1, 0.8), WOOD)
+			# A screen and a bookcase on the lounge wall.
+			var screen := _on_wall(centre, radius - 0.35, 330.0)
+			_put(_build, screen, Vector3(0, 2.0, 0), Vector3(2.8, 1.6, 0.12), DARK)
+			_put(_screen, screen, Vector3(0, 2.0, 0.08), Vector3(2.6, 1.4, 0.03), Color.WHITE)
+			_shelves(_on_wall(centre, radius - 0.7, 30.0), 2.4)
 		_:
 			super(key, centre, radius)
+
+
+## A seat for three, its back toward local -z.
+func _sofa(at: Transform3D) -> void:
+	_put(_build, at, Vector3(0, 0.35, 0), Vector3(3.0, 0.5, 1.0), CLOTH)
+	_put(_build, at, Vector3(0, 0.9, -0.45), Vector3(3.0, 0.9, 0.25), CLOTH)
+
+
+## A place against a round wall at a compass bearing, facing in: x along the wall, z in.
+func _on_wall(centre: Vector3, distance: float, degrees: float) -> Transform3D:
+	var out := Vector3(sin(deg_to_rad(degrees)), 0, -cos(deg_to_rad(degrees)))
+	return Transform3D(Basis(out.cross(Vector3.UP), Vector3.UP, -out), centre + out * distance)
 
 
 ## With no wall to shade it, the growth round the observatory lights it directly.

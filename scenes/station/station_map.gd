@@ -69,7 +69,7 @@ func _draw() -> void:
 			draw_circle(middle, radius, WING_COLORS[wing])
 			draw_arc(middle, radius, 0.0, TAU, 40, Color(0.55, 0.65, 0.68), 1.0, true)
 			var title: String = StationLayout.ROOMS[key][0]
-			draw_string(font, middle + Vector2(-60, 4), title, HORIZONTAL_ALIGNMENT_CENTER, 120, 12)
+			draw_string(font, middle + Vector2(-80, 4), title, HORIZONTAL_ALIGNMENT_CENTER, 160, 12)
 	var hatch: Vector2 = spot.call(walk.hatch_outside())
 	draw_circle(hatch, 4.0, Color(1.0, 0.6, 0.15))
 	draw_string(font, hatch + Vector2(8, 4), "Hatch", HORIZONTAL_ALIGNMENT_LEFT, -1, 12)

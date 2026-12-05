@@ -28,7 +28,7 @@ const GEAR: Array = [
 	["toppled", 24, -60, 10], ["drone", -50, -50, 130], ["basket", -76, 2, -20], ["stakes", -80, -44, 0],
 	["crates", 56, -22, 55], ["sled", 46, 46, -60], ["dead_lamp", -80, 34, 0], ["canister", -26, -66, -15],
 	["crates", -66, -40, 100], ["lift_bag", -40, 56, 0], ["rack", 20, -76, -40], ["toppled", 32, 60, 150],
-	["canister", 14, -50, 20], ["crates", -44, 22, 5],
+	["canister", 14, -50, 20], ["crates", -58, 40, 5],
 ]
 
 var growth := WorldGrowth.new()

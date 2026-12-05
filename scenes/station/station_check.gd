@@ -5,10 +5,10 @@ extends SceneTree
 ## Name, rooms in order. All start at the airlock and end in the survey room.
 const ROUTES: Array = [
 	["direct", ["airlock", "hub", "radio"]],
-	["living side", ["airlock", "dining", "common", "radio"]],
+	["living side", ["airlock", "kitchen", "dining", "common", "radio"]],
 	["science side", ["airlock", "stores", "power", "wetlab", "vault", "radio"]],
 	["to the main office", ["airlock", "hub", "radio", "director"]],
-	["to quarters A", ["airlock", "dining", "quarters1"]],
+	["to quarters A", ["airlock", "kitchen", "dining", "quarters1"]],
 ]
 
 var _passed := 0

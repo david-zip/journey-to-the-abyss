@@ -16,6 +16,8 @@ const STILLS: Array = [
 	["storage", "stores", "airlock", -6.0, false],
 	["generator", "power", "airlock", -7.0, false],
 	["quarters", "quarters1", "dining", -6.0, false],
+	["kitchen", "kitchen", "airlock", -11.0, false],
+	["lounge", "dining", "common", -8.0, false],
 ]
 ## Label, room, compass bearing to look, metres from the middle that way.
 const DARK_STILLS: Array = [

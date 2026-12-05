@@ -226,7 +226,8 @@ small hub: [layout](STATION_WALK.md#the-compact-base). The built shell is not ye
 
 **Decided (same date):** Rooms are placed by what they do. Utility rooms sit together, the
 lab sits by the artifacts, and rooms that work together are neighbours. The trial groups
-them into entry, utility, living, science and command wings.
+them into entry, utility, living, science and command wings. The dining hall is next to the
+kitchen and doubles as the lounge.
 
 **Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
