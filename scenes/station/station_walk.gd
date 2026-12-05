@@ -1,8 +1,8 @@
 class_name StationWalk
 extends Node3D
-## Standalone walk test of the built research base. The station shell is WorldBase,
-## unchanged. Everything added here (seabed slab, hatch, route list, markers, work
-## lights) is test fixture. Run with F6, or:
+## Standalone walk test of the built research base. The layout is WorldBase's; StationBase
+## adds trial windows and a power-off look. Everything else added here (seabed slab,
+## hatch, route list, markers, work lights) is test fixture. Run with F6, or:
 ## godot --path . res://scenes/station/StationWalk.tscn
 
 ## Stand-in for the future survey room.
@@ -30,7 +30,7 @@ const PLACES: Array = [
 	["radio", "FUTURE: survey room and temple chart"],
 ]
 
-var base: WorldBase
+var base: StationBase
 var diver: StationDiver
 
 var _hud: Label
@@ -57,7 +57,7 @@ var _frame_age := 0.0
 func _ready() -> void:
 	_build_water()
 	_build_seabed()
-	base = WorldBase.new()
+	base = StationBase.new()
 	base.name = "Base"
 	add_child(base)
 	base.setup(Vector3.ZERO, Vector3(0, 0, 100))
@@ -189,8 +189,9 @@ func _process(delta: float) -> void:
 		var route: Array = LOOPS[_loop]
 		var next: String = route[mini(_step + 1, route.size() - 1)]
 		lines.append("Route %d, %s. Next: %s" % [_loop, LOOP_NAMES[_loop], WorldBase.ROOMS[next][0]])
+	lines.append("Station power %s   Growth light x%.2f" % ["on" if base.powered else "OFF", base.glow_scale])
 	lines.append("Slow frames %d, worst %.1f ms" % [_slow_frames, _worst_frame * 1000.0])
-	lines.append("T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
+	lines.append("P station power  [ ] growth light  T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
 	_hud.text = "\n".join(lines)
 	_prompt.visible = _near(hatch_outside()) or _near(hatch_inside())
 
@@ -214,6 +215,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			restart()
 		KEY_J:
 			_jump(-1 if key.shift_pressed else 1)
+		KEY_P:
+			base.set_powered(not base.powered)
+		KEY_BRACKETLEFT:
+			base.set_glow(base.glow_scale - 0.25)
+		KEY_BRACKETRIGHT:
+			base.set_glow(base.glow_scale + 0.25)
 		KEY_B:
 			block_direct(not _barrier.visible)
 		KEY_M:

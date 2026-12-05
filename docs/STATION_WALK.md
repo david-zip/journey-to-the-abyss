@@ -3,9 +3,10 @@
 5 December 2026 · `claude/station-walk`, from `codex/open-world-trial` at `604a43f` ·
 Godot 4.7.2 · Windows
 
-A standalone walk through the built 22-room base at human scale. The station shell is
-`WorldBase`, unchanged. The seabed slab, placeholder hatch, markers, barrier and work
-lights are test fixtures in `scenes/station/`.
+A standalone walk through the built 22-room base at human scale. The layout is
+`WorldBase`'s and the shared script is unchanged. `StationBase` extends it with trial
+windows and a power-off look. That, the seabed slab, placeholder hatch, markers, barrier
+and work lights are test fixtures in `scenes/station/`.
 
 ## Baseline and interface
 
@@ -44,6 +45,8 @@ You start on the seabed south of the docking collar, facing it.
 | T | Helmet lamp on or off |
 | N | Floor plan with your position and heading, north up. You can walk with it open. |
 | F | Placeholder airlock hatch, in or out |
+| P | Station power off or on |
+| [ and ] | Dim or brighten plant and window light, in steps of 0.25 |
 | 1 / 2 / 0 | Route 1, route 2, free walk. Each restarts outside. |
 | R | Restart outside with a fresh clock |
 | I | Hide all text, for judging wayfinding |
@@ -87,8 +90,53 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
 5. **Pace.** Outside is 1.1 m/s, inside 1.4 m/s. Does the water feel heavy, and is the
    dry pace tolerable over these distances?
 6. **Plan.** Judge wayfinding before opening it (**N**), then say whether the base needs a
-   map. The lamp switch (**T**) cannot show the intended darkness yet: the station's own
-   lamps are all on.
+   map. The darkness checks are below.
+
+### Darkness (power off)
+
+Press **P** to cut the station power, then **T** for the helmet lamp. Walk route 1 again.
+
+- Can you get from the airlock to the survey room and back? Where do you stop or guess?
+- Is it dark enough? Use **[** and **]** and note the value that feels right (shown top
+  left), along with your screen brightness.
+- Do the windows read as light from outside, and do you want to look through them?
+
+## Windows and power-off preview
+
+Built in the test only, as trial placements: 23 glazed openings with 1.0 m sills and
+lintels at 2.7 m.
+
+| Where | Windows |
+| --- | --- |
+| Dining hall, common room | Three wide ones each |
+| Hub | Two, either side of the way to the airlock |
+| Airlock | Two, either side of the hatch |
+| Records and radio | One |
+| Crew quarters A and B, director's room | One small port each |
+| Corridors: airlock to hub, hub to garden, medical bay to breach | Three ports each, one side |
+
+Outside each is a clump of placeholder growth (blue, amber or violet) and a shadow-casting
+beam, so the frame shapes the patch of light on the floor. The beam stands in for light
+seeping in; the growth alone would not light the room this way.
+
+Power off hides the station lamps, lit panes and screens. Light then comes from the
+windows, the garden, wet lab tanks and specimen jars, and the green growth in the vault and
+breach. The indoor plant light is added by the test.
+
+Seen in stills with power and helmet lamp off, at x1.00:
+
+- **Readable:** dining hall, common room, airlock, wet lab and garden. Window light gives a
+  direction to walk toward.
+- **Nearly black:** the hub, with only two faint patches. It is already the hardest
+  junction.
+- **Black:** the kitchen and most corridor length. Rooms with no window or plant (kitchen,
+  cold store, stores, dive locker, workshop, generator hall, washroom, medical bay,
+  isolation ward) have nothing to see by. That includes the whole service side.
+- The quarters port sits partly behind a bunk.
+
+Getting around by plant and window light alone therefore needs more of one or the other
+along the route. Adding them to the shared base is a change to `world_base.gd`, to agree
+with Codex. The cavern round the real base will also change what each window shows.
 
 ## Automated results
 
@@ -96,8 +144,9 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**65 passed, 0 failed**, exit 0, including both walking speeds (1.1 m/s outside, 1.4 m/s inside), the
-lamp switch and the plan. One earlier run printed an engine warning, `Jolt Physics job
+**71 passed, 0 failed**, exit 0, including both walking speeds (1.1 m/s outside, 1.4 m/s inside), the
+lamp switch, the plan, every window glazed and solid, and the power and light keys.
+`world_check` still passes 77. One earlier run printed an engine warning, `Jolt Physics job
 system exceeded the maximum number of jobs`, while the harness was sampling and walking
 at unpaced headless speed. It did not appear in the rendered walk.
 
@@ -133,13 +182,16 @@ These are shortest paths with no pauses, so a person will take longer.
 & $godot --path $walk --resolution 2560x1440 --disable-vsync --script res://scenes/station/station_perf.gd
 ```
 
-Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421, station lights only. The real walker
-walked all of loop 1, turning to face the way ahead: 181,122 frames over 336 s. This was measured
-before the lamp switch, the water speed and the plan were added; frame time with the plan open is unmeasured.
+Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421. Measured on 5 December 2026 with the
+windows in and station power on, which is the most lights at once. The real walker walked
+all of loop 1, turning to face the way ahead: 171,272 frames over 336 s.
 
 | Mean | 99th percentile | Worst | Frames over 16.7 ms |
 | ---: | ---: | ---: | ---: |
-| 1.85 ms (540 fps) | 2.39 ms | 4.65 ms | 0 |
+| 1.96 ms (510 fps) | 2.68 ms | 5.39 ms | 0 |
+
+Before the windows the same walk was 1.85 ms mean and 4.65 ms worst. The plan was closed
+in both. Add `-- --dark` to walk with power and lamp off (not measured).
 
 Timing starts after the scene has loaded and settled, so load hitches are not covered.
 The fixture has no cave, terrain streaming or creature. Add `-- --captures` to the command
@@ -157,10 +209,9 @@ How the place feels is for a person to judge. None of these was changed.
 
 ### Layout
 
-- **Lit, not dark.** The intended base is quite dark, lit by plants and by windows. The
-  built one has a lamp in every room and corridor.
-- **No views out.** Solid walls everywhere; only the two glass domes look out, upward. More
-  windows are now in the [design notes](OPEN_WORLD_DESIGN.md#research-base).
+- **Lit, not dark, and no views out.** The shared base has a lamp in every room and
+  corridor and solid walls. The intended base is dark and windowed; see the
+  [preview](#windows-and-power-off-preview) and [design notes](OPEN_WORLD_DESIGN.md#research-base).
 - **A bench blocks the outer hatch.** One airlock suit-up bench stands directly in front
   of the inner face of the hatch. The placeholder hatch puts you on the room side of it.
   A real hatch needs it moved.

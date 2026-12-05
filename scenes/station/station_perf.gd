@@ -23,6 +23,12 @@ const STILLS: Array = [
 	["garden", "garden", "hub", -18.0, false],
 	["breach", "dead", "medbay", -9.0, false],
 ]
+## Label, room, compass bearing to look, metres from the middle that way.
+const DARK_STILLS: Array = [
+	["dark_dining", "dining", 0.0, 2.0], ["dark_common", "common", 178.0, 0.0], ["dark_airlock", "airlock", 180.0, -4.0],
+	["dark_hub", "hub", 190.0, -4.0], ["dark_quarters", "quarters1", 225.0, 3.0], ["dark_garden", "garden", 150.0, -14.0],
+	["dark_wetlab", "wetlab", 45.0, -5.0], ["dark_kitchen", "kitchen", 320.0, -5.0],
+]
 
 var _walk: StationWalk
 
@@ -66,6 +72,20 @@ func _captures() -> void:
 			way = -way
 		_walk.diver.place(feet, rad_to_deg(atan2(way.x, -way.z)))
 		await _save(still[0])
+	# Power off and helmet lamp off, then the same views lit for comparison.
+	_walk._hud.visible = false
+	_walk.diver.toggle_lamp()
+	for dark: bool in [true, false]:
+		base.set_powered(not dark)
+		for still: Array in DARK_STILLS:
+			var bearing := deg_to_rad(float(still[2]))
+			var way := Vector3(sin(bearing), 0, -cos(bearing))
+			var feet := base.centre_of(still[1]) + way * float(still[3]) + Vector3.UP * 0.05
+			_walk.diver.place(feet, still[2])
+			await _save(still[0] if dark else String(still[0]).replace("dark_", "lit_"))
+		# Part way along the ported corridor from the airlock.
+		_walk.diver.place(Vector3(0, 1.05, 45), 20.0)
+		await _save("dark_corridor" if dark else "lit_corridor")
 
 
 func _save(label: String) -> void:
@@ -78,6 +98,9 @@ func _save(label: String) -> void:
 
 func _walk_loop() -> void:
 	var base := _walk.base
+	if "--dark" in OS.get_cmdline_user_args():
+		base.set_powered(false)
+		_walk.diver.toggle_lamp()
 	var nav := StationNav.new()
 	await physics_frame
 	nav.build(base, _walk.get_world_3d().direct_space_state, 0.6)

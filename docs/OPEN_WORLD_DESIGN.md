@@ -211,7 +211,8 @@ Built: 22 rooms with loops on one floor, about 300 m by 190 m.
 The room list, the vault's contents, the overgrown garden and the breach are **proposed**.
 No story, logs, doors, puzzle, power or flooding exists yet.
 
-**Decided, unbuilt:** The base is quite dark. With the helmet lamp off the player can still
+**Decided, previewed in the [station walk](STATION_WALK.md#windows-and-power-off-preview):**
+The base is quite dark. With the helmet lamp off the player can still
 get around by the light of bioluminescent plants and by outside light seeping in through
 windows. Today the station's own lamps are on everywhere and the plants glow without
 lighting anything.
@@ -220,8 +221,8 @@ lighting anything.
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
 speeds are open; the station walk tries 1.4 m/s dry and 1.1 m/s submerged.
 
-**Decided, unbuilt:** The base has more windows and ways to view the outside (owner,
-5 December 2026). Today it has none to look through: the lit panes sit on the outer faces
+**Decided, trial placements in the station walk only:** The base has more windows and ways to view the outside (owner,
+5 December 2026). The shared base has none to look through: the lit panes sit on the outer faces
 of solid walls, and the only views out are up through the garden and vault domes.
 
 **Proposed** placements:

@@ -70,6 +70,7 @@ func _run() -> void:
 		_check(_walk._step == loop.size() - 1, "loop %d: the route prompt follows to the end, at step %d" % [number, _walk._step])
 	await _check_keys(base)
 	await _check_aids()
+	await _check_windows(space)
 
 	# With the straight corridor shut, the side routes still work.
 	_walk.block_direct(true)
@@ -198,6 +199,44 @@ func _check_aids() -> void:
 	_check(_walk._map.visible, "N opens the plan")
 	_send(_walk, &"chart_toggle")
 	_check(not _walk._map.visible, "N closes the plan")
+
+
+## Every planned window is cut, glazed and solid, and power off leaves growth glowing.
+func _check_windows(space: PhysicsDirectSpaceState3D) -> void:
+	var base := _walk.base
+	var missing := 0
+	var open: Array[String] = []
+	for opening: Dictionary in base.openings:
+		if not opening.built:
+			missing += 1
+			continue
+		var out: Vector3 = opening.out
+		var at: Vector3 = opening.at
+		var from := at - out * 1.5 + Vector3.UP * 1.8
+		var query := PhysicsRayQueryParameters3D.create(from, from + out * 3.0, 1)
+		query.hit_back_faces = true
+		var hit := space.intersect_ray(query)
+		if hit.is_empty() or hit.collider.name != "WindowGlass":
+			open.append("%s -> %s" % [at, "nothing" if hit.is_empty() else String(hit.collider.name)])
+	print("WINDOWS %d planned, %d not cut" % [base.openings.size(), missing])
+	_check(missing == 0, "every window found a wall to open")
+	_check(open.is_empty(), "every window shows glass at eye height: %s" % ", ".join(open))
+	var lamps := base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
+	_press(KEY_P)
+	var left := base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
+	var glowing := base._glow_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
+	print("POWER station lights %d on, %d with power off; %d growth lights" % [lamps, left, glowing])
+	_check(not base.powered and left == 2 and glowing == base._glow_lights.size() and glowing > 0,
+		"P cuts the station lamps and keeps the growth lights")
+	_press(KEY_P)
+	_check(base.powered and base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size() == lamps,
+		"P restores the power")
+	var beam := base._natural.find_children("*", "SpotLight3D", true, false)[0] as SpotLight3D
+	var usual := beam.light_energy
+	_press(KEY_BRACKETRIGHT)
+	_check(beam.light_energy > usual, "] brightens the growth and window light")
+	_press(KEY_BRACKETLEFT)
+	_check(is_equal_approx(beam.light_energy, usual), "[ dims it back")
 
 
 ## Metres a second over two seconds of walking north from where the diver stands.
