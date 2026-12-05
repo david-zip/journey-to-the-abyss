@@ -2,7 +2,7 @@
 
 ## Brief and decision status
 
-The [expedition design](EXPEDITION_DESIGN.md) owns the agreed four-floor progression and records how it differs from the current build. This plan describes the first playable slice, including its original scope, scene contracts, tuning proposals and milestone acceptance.
+The [open-world design](OPEN_WORLD_DESIGN.md) owns the current main-game progression. The [earlier expedition design](EXPEDITION_DESIGN.md) records the four-floor blockout. This plan describes the first playable slice, including its original scope, scene contracts, tuning proposals and milestone acceptance.
 
 **Agreed scope.** A Windows desktop, first-person submarine horror game set at night in the 1980s at the Mariana Trench. Begin just submerged, descend through open water, explore one shelf and a large wreck, and see the trench continue below. One original creature reacts to local evidence. A powered vessel can hover. A discharged vessel sinks while the player can still walk around and use an independent torch. Build with simple geometry, physically coherent lighting and motion, and placeholder sound first. A quiet successful dive is possible. Defer story, the playable science boat and refitting, broader onboard management, exterior player traversal, combat, hull damage simulation and further playable regions.
 

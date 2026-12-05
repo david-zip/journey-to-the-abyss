@@ -2,6 +2,7 @@ extends SceneTree
 ## Open-world frame times while moving, with optional stills (needs a window):
 ## godot --path . --resolution 2560x1440 --disable-vsync --script res://tests/world_perf.gd
 ## Add `-- --capture-dir <folder>` to also save a picture at each start.
+## Add `-- --trial-spots` for a short kelp, chasm and cavern pass with active sonar.
 
 const SECONDS := 6.0
 const SPEED := 11.0
@@ -18,21 +19,36 @@ func _run() -> void:
 	var world: OpenWorld = (load("res://scenes/world/OpenWorld.tscn") as PackedScene).instantiate()
 	root.add_child(world)
 	await process_frame
-	for start: Array in OpenWorld.STARTS:
-		world.jump_to(start[0])
+	var trial := "--trial-spots" in args
+	var starts: Array[String] = ["kelp", "chasm", "cathedral"]
+	if not trial:
+		starts.clear()
+		for entry: Array in OpenWorld.STARTS:
+			starts.append(entry[0])
+	for start in starts:
+		world.jump_to(start)
+		var sonar := world.vessel.sonar
+		if trial:
+			world.vessel.headlight.visible = start == "cathedral"
+			sonar.powered = true
+			sonar.automatic = true
+			sonar.full_sweep = true
+			sonar.deadline = sonar.clock + 2.0
 		for frame in range(30):
 			await process_frame
 		if folder != "":
-			root.get_texture().get_image().save_png("%s/%s.png" % [folder, start[0]])
+			root.get_texture().get_image().save_png("%s/%s.png" % [folder, start])
 		var times := PackedFloat32Array()
 		var began := Time.get_ticks_usec()
 		var last := began
 		var from := world.vessel.global_position
-		# Carry the sub north at boost speed, with its sonar and gauges running.
+		var direction := -world.vessel.global_basis.z
+		# Carry the camera through a local stretch at a repeatable rate.
 		var carry := func() -> void:
-			var at := world.vessel.global_position
-			at.z -= SPEED / Engine.physics_ticks_per_second
-			at.y = maxf(from.y, world.data.floor_y(at.x, at.z) + 6.0)
+			var speed := 4.0 if trial else SPEED
+			var at := world.vessel.global_position + direction * speed / Engine.physics_ticks_per_second
+			if start != "cathedral":
+				at.y = maxf(from.y, world.data.floor_y(at.x, at.z) + 6.0)
 			world.vessel.velocity = Vector3.ZERO
 			world.vessel.global_position = at
 		physics_frame.connect(carry)
@@ -50,6 +66,6 @@ func _run() -> void:
 			if time > 16.7:
 				slow += 1
 		print("%-9s %4.0f fps mean, p99 %5.1f ms, worst %5.1f ms, %d over 16.7 ms, %d triangles" % [
-			start[0], 1000.0 * times.size() / total, times[int(times.size() * 0.99)], times[times.size() - 1], slow,
+			start, 1000.0 * times.size() / total, times[int(times.size() * 0.99)], times[times.size() - 1], slow,
 			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()

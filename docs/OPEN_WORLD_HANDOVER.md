@@ -3,6 +3,8 @@
 4 December 2026. Branch `claude/expedition-blockout`, based on `main` at `ee32ed7`.
 Built by Claude Code in the main checkout. Background: [open world](OPEN_WORLD.md),
 [expedition layout](EXPEDITION_BLOCKOUT.md), [expedition record](EXPEDITION_PLAYTEST.md).
+This handover records the original blockout. Use the [current design](OPEN_WORLD_DESIGN.md)
+for vehicle progression, base depth, map boundaries, and the expedition battery budget.
 
 **F5 still runs the existing slice.** The open world (`scenes/world/OpenWorld.tscn`) and
 the expedition blockout (`scenes/expedition/Expedition.tscn`) are separate F6 scenes.

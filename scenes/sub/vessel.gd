@@ -362,9 +362,10 @@ func _update_instruments() -> void:
 		if not cabin.controls_captured:
 			_controls_hud.text = "Click to capture the mouse"
 		return
-	var battery_text := "  LOW" if battery.charge <= 20.0 else ""
-	_depth_hud.text += "   BAT %02.0f%%%s" % [100.0 * battery.charge / battery.capacity, battery_text]
-	_depth_hud.modulate = Color(1, 0.63, 0.31) if battery.charge <= 20.0 else Color.WHITE
+	var charge_percent := 100.0 * battery.charge / battery.capacity
+	var battery_text := "  LOW" if charge_percent <= 20.0 else ""
+	_depth_hud.text += "   BAT %02.0f%%%s" % [charge_percent, battery_text]
+	_depth_hud.modulate = Color(1, 0.63, 0.31) if charge_percent <= 20.0 else Color.WHITE
 	if not cabin.controls_captured:
 		_controls_hud.text = "Click to capture the mouse"
 	elif cabin.seat_exit_blocked:

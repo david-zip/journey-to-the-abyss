@@ -29,8 +29,13 @@ const DEEP_LIGHT_COLOR := Color(0.52, 0.71, 0.8)
 const SHALLOWS_START := 15.0
 const SHALLOWS_END := 110.0
 const SHALLOW_BOOST := 1.1
+const SHIP_FIX := Vector3(0, -11, 0)
+const PLAYER_CHART := preload("res://scenes/world/data/trial_chart.png")
 
 @export var start_at := "start"
+@export_range(1.0, 500.0, 1.0, "or_greater") var trial_capacity := 400.0
+@export_range(0.1, 1.0) var refit_load_scale := 0.8
+@export_range(1.0, 2.0) var refit_trim_speed_scale := 1.25
 
 @onready var vessel: PrototypeVessel = %Submarine
 @onready var terrain: WorldTerrain = %Terrain
@@ -45,6 +50,7 @@ var cave: WorldCave
 var _cave_stop := -1
 var _outpost_stop := -1
 var _place: Label
+var _chart: TextureRect
 var _map: Control
 var _marker: Polygon2D
 var _picture: TextureRect
@@ -54,8 +60,11 @@ func _ready() -> void:
 	process_physics_priority = 20
 	vessel.surface_y = 0.0
 	vessel.show_heading = true
-	# Power budgets for this distance are a later pass, so the sub cannot run flat.
-	vessel.battery.capacity = 100000.0
+	# Only this scene represents the installed trial refit.
+	vessel.tuning = vessel.tuning.duplicate() as PrototypeTuning
+	vessel.tuning.vertical_speeds *= refit_trim_speed_scale
+	vessel.battery.propulsion_load_scale = refit_load_scale
+	vessel.battery.capacity = trial_capacity
 	vessel.battery.charge = vessel.battery.capacity
 	terrain.setup(data)
 	features = WorldFeatures.new()
@@ -66,6 +75,7 @@ func _ready() -> void:
 	outposts.name = "Outposts"
 	add_child(outposts)
 	outposts.setup(data)
+	_setup_ship_fix()
 	cave = WorldCave.new()
 	cave.name = "Cave"
 	add_child(cave)
@@ -78,7 +88,7 @@ func _ready() -> void:
 	_setup_display()
 	var args := OS.get_cmdline_user_args()
 	var index := args.find("--start")
-	if index >= 0 and index + 1 < args.size():
+	if OS.is_debug_build() and index >= 0 and index + 1 < args.size():
 		start_at = args[index + 1]
 	jump_to(start_at)
 
@@ -97,7 +107,7 @@ func jump_to(name_of_start: String) -> void:
 			known = true
 	if not known:
 		push_warning("Unknown start '%s'; using start." % name_of_start)
-	var y := -8.0
+	var y := SHIP_FIX.y
 	if at != STARTS[0][1]:
 		y = minf(data.floor_y(at.x, -at.y) + 9.0, -6.0)
 	vessel.all_stop()
@@ -152,6 +162,8 @@ func _physics_process(delta: float) -> void:
 	var at := vessel.global_position
 	terrain.update(at)
 	_fill.light_energy = move_toward(_fill.light_energy, _fill_target(-at.y), delta * 0.3)
+	if not _map.visible:
+		return
 	if cave.contains(at, data):
 		_place.text = "Cavern: %s" % cave.place_name(at)
 	else:
@@ -162,10 +174,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if event.is_action_pressed(&"chart_toggle"):
-		_map.visible = not _map.visible
+		_chart.visible = not _chart.visible
+		_map.hide()
 	elif OS.is_debug_build() and event is InputEventKey and event.pressed:
 		var key: int = event.physical_keycode - KEY_1
-		if event.physical_keycode == KEY_0:
+		if event.physical_keycode == KEY_B:
+			_map.visible = not _map.visible
+			_chart.hide()
+		elif event.physical_keycode == KEY_0:
 			# 0 steps through the outposts.
 			jump_to_outpost((_outpost_stop + 1) % data.outposts.size())
 		elif key >= 0 and key < STARTS.size():
@@ -214,25 +230,35 @@ func _setup_display() -> void:
 	layer.layer = 3
 	add_child(layer)
 	var title := Label.new()
-	var keys := PackedStringArray()
-	for number in range(STARTS.size()):
-		keys.append("%d %s" % [number + 1, STARTS[number][0]])
-	title.text = "OPEN WORLD · placeholders   ·   N map   ·   jump: " + "  ".join(keys) + "  9 cavern  0 outposts (again: next)"
+	title.text = "N  Survey chart"
 	title.add_theme_font_size_override("font_size", 13)
 	title.modulate = Color(0.85, 0.9, 0.8, 0.85)
 	layer.add_child(title)
 	title.position = Vector2(14, 10)
 	_place = Label.new()
+	_place.hide()
 	_place.position = Vector2(14, 32)
 	_place.add_theme_font_size_override("font_size", 18)
 	_place.add_theme_color_override("font_shadow_color", Color.BLACK)
 	layer.add_child(_place)
+
+	_chart = TextureRect.new()
+	_chart.texture = PLAYER_CHART
+	_chart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_chart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_chart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_chart)
+	_chart.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chart.offset_top = 32
+	_chart.offset_bottom = -12
+	_chart.hide()
 
 	_map = Control.new()
 	_map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_map)
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map.hide()
+	_map.visibility_changed.connect(func() -> void: _place.visible = _map.visible)
 	_picture = TextureRect.new()
 	_picture.texture = load(WorldData.FOLDER + "map.png")
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -246,6 +272,16 @@ func _setup_display() -> void:
 	_marker.polygon = PackedVector2Array([Vector2(0, -13), Vector2(8, 9), Vector2(0, 4), Vector2(-8, 9)])
 	_marker.color = Color(0.1, 1.0, 0.3)
 	_map.add_child(_marker)
+
+
+func _setup_ship_fix() -> void:
+	# Visible reef reference for a simulated departure and return.
+	var beacon := BlockoutMesh.new()
+	var at := SHIP_FIX + Vector3(-9, 0, 0)
+	beacon.column(at - Vector3.UP * 5.0, at, 0.12, 0.12, Color(0.75, 0.55, 0.15), 6)
+	beacon.rock(at, Vector3(1.0, 0.6, 1.0), Color.WHITE, 42, 0.0)
+	beacon.commit(self, "ResearchShipFix", false, 220.0,
+		BlockoutMesh.glow_material(Color(0.95, 0.63, 0.2), 1.0))
 
 
 ## The "you are here" arrow, matched to however the map is scaled on screen.

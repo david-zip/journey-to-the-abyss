@@ -4,7 +4,8 @@ A broad seabed that replaces the corridor layout of the expedition blockout. The
 blockout in `scenes/expedition/` still runs on its own. Integration notes and follow-up
 work are in the [handover](OPEN_WORLD_HANDOVER.md).
 Design decisions, art direction and open questions are in the
-[design notes](OPEN_WORLD_DESIGN.md).
+[design notes](OPEN_WORLD_DESIGN.md). Use those notes for current design decisions.
+The sections below record the built blockout and its original proposals.
 
 Run `scenes/world/OpenWorld.tscn` with F6. N shows the map with your position.
 Debug builds jump with keys 1 start, 2 kelp, 3 giant kelp, 4 mushrooms, 5 needles,
