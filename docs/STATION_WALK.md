@@ -26,7 +26,8 @@ session.
 | `station_walk.gd`, `station_diver.gd`, `station_map.gd` | The scene, walker and floor plan |
 
 The walker extends `DiverHarness` (2.1 m tall, eyes at 1.8 m, helmet lamp) with a lamp
-switch and its own pace: 2.4 m/s dry, 1.9 m/s submerged (only outside so far). No running.
+switch and its own pace: 3.5 m/s dry, 2.8 m/s submerged (only outside so far). No running.
+The **-** and **=** keys scale both speeds for trials.
 It repeats the parent's movement step; a speed variable in `diver.gd` would remove the copy.
 
 ## Launch
@@ -49,6 +50,7 @@ $walk = "$env:USERPROFILE\Documents\journey-to-the-abyss-station"
 | T | Helmet lamp on or off |
 | P | Station power off or on |
 | [ and ] | Dim or brighten plant and window light |
+| - and = | Walk slower or faster, in tenths |
 | N | Floor plan with your position, north up |
 | 1 / 2 / 0 | Route 1, route 2, free walk. Each restarts outside. |
 | R, I | Restart outside; hide all text |
@@ -84,7 +86,7 @@ inside. Glass is solid on physics layer 1.
 **Outside:** nine kinds of cavern flora (no hybrids), 22 pieces of left-behind gear, and the
 excavation north of the office. Plants have no collision apart from giant mushrooms.
 
-## Route to play (about 3 minutes)
+## Route to play (about 2 minutes)
 
 Press **F** at the hatch, then **1**. The text names the next room.
 
@@ -104,7 +106,8 @@ off) and **T** (lamp off).
 3. **Lived in.** Do the quarters, galley and office feel used?
 4. **Walkways.** Is the amount of glass right, and does the light read as coming from outside?
 5. **Darkness.** Where do you stop or guess with power and lamp off?
-6. **Pace.** Is 2.4 m/s right inside, and does the water feel a bit heavier?
+6. **Pace.** Adjust with **-** and **=** until it feels right, and note the speeds shown top
+   left. Does the water feel a bit heavier?
 
 ## Where later pieces could sit
 
@@ -123,18 +126,18 @@ Press **M** to see them. All are proposals.
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**75 passed, 0 failed**, exit 0: every room reachable, every doorway wide and high enough,
+**77 passed, 0 failed**, exit 0: every room reachable, every doorway wide and high enough,
 walks with the real walker along each route without snagging, both speeds, every window
 glazed and solid, the observatory glass all round, the office view of the excavation, flora
 and gear placed, and the keys. `world_check` passes 77. Headless runs sometimes print an
 engine warning, `Jolt Physics job system exceeded the maximum number of jobs`.
 
-| Route at 2.4 m/s, shortest path | Distance | Time |
+| Route at 3.5 m/s, shortest path | Distance | Time |
 | --- | ---: | ---: |
-| Straight (airlock, hub, control) | 74 m | 0:31 |
-| Living side (storage, dining, observatory, control) | 114 m | 0:47 |
-| Science side (generator, lab, relic, control) | 118 m | 0:49 |
-| Either full loop, with the office | 271 m | 1:53 |
+| Straight (airlock, hub, control) | 74 m | 0:21 |
+| Living side (storage, dining, observatory, control) | 114 m | 0:33 |
+| Science side (generator, lab, relic, control) | 118 m | 0:34 |
+| Either full loop, with the office | 271 m | 1:18 |
 
 The two sides share no room before the control room and are within 4 m of each other.
 

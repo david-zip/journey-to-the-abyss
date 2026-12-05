@@ -190,8 +190,9 @@ func _process(delta: float) -> void:
 		var next: String = route[mini(_step + 1, route.size() - 1)]
 		lines.append("Route %d, %s. Next: %s" % [_loop, LOOP_NAMES[_loop], StationLayout.ROOMS[next][0]])
 	lines.append("Station power %s   Growth light x%.2f" % ["on" if base.powered else "OFF", base.glow_scale])
+	lines.append("Walking %.1f m/s dry, %.1f m/s submerged" % [StationDiver.DRY_SPEED * diver.pace, StationDiver.WATER_SPEED * diver.pace])
 	lines.append("Slow frames %d, worst %.1f ms" % [_slow_frames, _worst_frame * 1000.0])
-	lines.append("P station power  [ ] growth light  T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
+	lines.append("P station power  [ ] growth light  - = walking speed  T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
 	_hud.text = "\n".join(lines)
 	_prompt.visible = _near(hatch_outside()) or _near(hatch_inside())
 
@@ -217,6 +218,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_jump(-1 if key.shift_pressed else 1)
 		KEY_P:
 			base.set_powered(not base.powered)
+		KEY_MINUS:
+			diver.set_pace(diver.pace - 0.1)
+		KEY_EQUAL:
+			diver.set_pace(diver.pace + 0.1)
 		KEY_BRACKETLEFT:
 			base.set_glow(base.glow_scale - 0.25)
 		KEY_BRACKETRIGHT:

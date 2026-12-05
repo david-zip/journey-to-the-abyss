@@ -226,8 +226,8 @@ small hub: [layout](STATION_WALK.md#the-compact-base). The built shell is not ye
 
 **Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
-speeds are open. The owner found 1.4 m/s too slow; the station walk now tries 2.4 m/s dry and
-1.9 m/s submerged.
+speeds are open. The owner found 1.4 and then 2.4 m/s too slow; the station walk now tries 3.5 m/s dry and
+2.8 m/s submerged.
 
 **Decided, trial built in the station walk only:**
 

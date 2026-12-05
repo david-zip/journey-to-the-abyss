@@ -4,10 +4,12 @@ extends DiverHarness
 ## walk through water than on a dry deck. There is no running.
 
 ## Metres a second. Submerged places stay a bit slower. To be judged by playing.
-const DRY_SPEED := 2.4
-const WATER_SPEED := 1.9
+const DRY_SPEED := 3.5
+const WATER_SPEED := 2.8
 
 var underwater := false
+## Trial multiplier on both speeds, for finding the right pace by walking.
+var pace := 1.0
 
 var _lamps: Array[Light3D] = []
 
@@ -17,6 +19,15 @@ func _ready() -> void:
 	for child in _camera.get_children():
 		if child is Light3D:
 			_lamps.append(child as Light3D)
+
+
+## Metres a second where the diver is now.
+func speed() -> float:
+	return (WATER_SPEED if underwater else DRY_SPEED) * pace
+
+
+func set_pace(value: float) -> void:
+	pace = clampf(value, 0.5, 1.6)
 
 
 func lamp_on() -> bool:
@@ -47,6 +58,6 @@ func _physics_process(delta: float) -> void:
 		var keys := Input.get_vector(&"walk_left", &"walk_right", &"walk_forward", &"walk_back")
 		wish = Vector3(keys.x, 0, keys.y).rotated(Vector3.UP, _look.x)
 	wish.y = 0.0
-	wish = wish.limit_length(1.0) * (WATER_SPEED if underwater else DRY_SPEED)
+	wish = wish.limit_length(1.0) * speed()
 	velocity = Vector3(wish.x, 0.0 if is_on_floor() else -SINK, wish.z)
 	move_and_slide()
