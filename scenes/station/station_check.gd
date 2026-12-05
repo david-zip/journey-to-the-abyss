@@ -69,7 +69,7 @@ func _run() -> void:
 			"loop %d: the clock records the survey room and the return" % number)
 		_check(_walk._step == loop.size() - 1, "loop %d: the route prompt follows to the end, at step %d" % [number, _walk._step])
 	await _check_keys(base)
-	await _check_aids(start, base.centre_of(StationWalk.SURVEY))
+	await _check_aids()
 
 	# With the straight corridor shut, the side routes still work.
 	_walk.block_direct(true)
@@ -176,13 +176,17 @@ func _check_keys(base: WorldBase) -> void:
 	_check(_walk._elapsed == 0.0 and _walk.room_at(_walk.diver.global_position) == "", "R starts again outside")
 
 
-## Running, the helmet lamp and the floor plan.
-func _check_aids(start: Vector3, survey: Vector3) -> void:
+## The two walking speeds, the helmet lamp and the floor plan.
+func _check_aids() -> void:
 	var diver := _walk.diver
-	_walk.diver.run_forced = true
-	for route: Array in [ROUTES[1], ROUTES[2]]:
-		await _walk_route("%s, running" % route[0], route[1], start, survey, StationDiver.RUN_SPEED)
-	diver.run_forced = false
+	_walk.restart()
+	var outside := await _speed()
+	_walk.diver.place(_walk.hatch_outside(), 0.0)
+	_walk.use_hatch()
+	var inside := await _speed()
+	print("SPEED outside %.2f m/s, inside %.2f m/s" % [outside, inside])
+	_check(absf(outside - StationDiver.WATER_SPEED) < 0.05, "walks slower through water")
+	_check(absf(inside - StationWalk.WALK_SPEED) < 0.05, "walks at the dry pace inside")
 	var was_on := diver.lamp_on()
 	_send(diver, &"torch_toggle")
 	_check(was_on and not diver.lamp_on(), "T switches the helmet lamp off")
@@ -194,6 +198,21 @@ func _check_aids(start: Vector3, survey: Vector3) -> void:
 	_check(_walk._map.visible, "N opens the plan")
 	_send(_walk, &"chart_toggle")
 	_check(not _walk._map.visible, "N closes the plan")
+
+
+## Metres a second over two seconds of walking north from where the diver stands.
+func _speed() -> float:
+	var diver := _walk.diver
+	for tick in range(20):
+		await physics_frame
+	diver.drive = Vector3.FORWARD
+	await physics_frame
+	var from := diver.global_position
+	for tick in range(120):
+		await physics_frame
+	var covered := _flat(from, diver.global_position)
+	diver.drive = Vector3.ZERO
+	return covered / 2.0
 
 
 func _send(to: Node, action: StringName) -> void:
@@ -296,7 +315,7 @@ func _flat(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3, speed := StationWalk.WALK_SPEED) -> void:
+func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3) -> void:
 	var base := _walk.base
 	var points := _nav.path(StationNav.stops_for(base, from, rooms, to))
 	_check(not points.is_empty(), "%s: a path exists" % label)
@@ -307,7 +326,7 @@ func _walk_route(label: String, rooms: Array, from: Vector3, to: Vector3, speed 
 		await physics_frame
 	var seen: Array = []
 	var stats: Dictionary = {}
-	var ticks := ceili(StationNav.length_of(points) / speed * 60.0 * 1.5) + 600
+	var ticks := ceili(StationNav.length_of(points) / StationWalk.WALK_SPEED * 60.0 * 1.5) + 600
 	var arrived := await _follow(points, ticks, seen, stats)
 	var seconds := int(stats.get("ticks", 0)) / 60.0
 	print("  %-30s %4.0f m  %d:%04.1f   feet %.2f to %.2f, %d ticks off the floor" % [label, stats.walked,

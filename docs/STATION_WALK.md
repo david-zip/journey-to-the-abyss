@@ -20,8 +20,9 @@ session.
 
 The walker is `DiverHarness` from `scenes/expedition/diver.gd`, reused as it is: 2.1 m
 tall, 0.84 m wide, eyes at 1.8 m, 1.4 m/s, helmet lamp.
-`StationDiver` extends it with running at 3.2 m/s and a lamp switch. It repeats the
-parent's movement step; a speed variable in `diver.gd` would remove the copy.
+`StationDiver` extends it with a lamp switch and a slower 0.9 m/s through water (outside
+the station). There is no running. It repeats the parent's movement step; a speed variable
+in `diver.gd` would remove the copy.
 
 ## Launch
 
@@ -40,7 +41,6 @@ You start on the seabed south of the docking collar, facing it.
 | Key | Action |
 | --- | --- |
 | WASD, mouse | Walk and look. Esc frees the mouse. |
-| Shift (hold) | Run, 3.2 m/s |
 | T | Helmet lamp on or off |
 | N | Floor plan with your position and heading, north up. You can walk with it open. |
 | F | Placeholder airlock hatch, in or out |
@@ -84,10 +84,11 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
    where you are?
 4. **Lived in.** Where, if anywhere, do you believe someone slept, ate or worked? What
    did you expect to see and miss?
-5. **Pace.** Walk one leg and run the next. Is 1.4 m/s right in a suit, and is 3.2 m/s
-   too quick for the corridors? Should running be allowed in the suit at all?
-6. **Lamp and plan.** With the lamp off (**T**), can you still get about? Judge wayfinding
-   before opening the plan (**N**), then say whether a map is needed in the base.
+5. **Pace.** Outside is 0.9 m/s, inside 1.4 m/s. Does the water feel heavy, and is the
+   dry pace tolerable over these distances?
+6. **Plan.** Judge wayfinding before opening it (**N**), then say whether the base needs a
+   map. The lamp switch (**T**) cannot show the intended darkness yet: the station's own
+   lamps are all on.
 
 ## Automated results
 
@@ -95,7 +96,7 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**71 passed, 0 failed**, exit 0, including running both routes (crew 1:13, service 0:56), the
+**65 passed, 0 failed**, exit 0, including both walking speeds (0.9 m/s outside, 1.4 m/s inside), the
 lamp switch and the plan. One earlier run printed an engine warning, `Jolt Physics job
 system exceeded the maximum number of jobs`, while the harness was sampling and walking
 at unpaced headless speed. It did not appear in the rendered walk.
@@ -134,7 +135,7 @@ These are shortest paths with no pauses, so a person will take longer.
 
 Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421, station lights only. The real walker
 walked all of loop 1, turning to face the way ahead: 181,122 frames over 336 s. This was measured
-before running, the lamp switch and the plan were added; frame time with the plan open is unmeasured.
+before the lamp switch, the water speed and the plan were added; frame time with the plan open is unmeasured.
 
 | Mean | 99th percentile | Worst | Frames over 16.7 ms |
 | ---: | ---: | ---: | ---: |
@@ -156,6 +157,8 @@ How the place feels is for a person to judge. None of these was changed.
 
 ### Layout
 
+- **Lit, not dark.** The intended base is quite dark, lit by plants and by windows. The
+  built one has a lamp in every room and corridor.
 - **No views out.** Solid walls everywhere; only the two glass domes look out, upward. More
   windows are now in the [design notes](OPEN_WORLD_DESIGN.md#research-base).
 - **A bench blocks the outer hatch.** One airlock suit-up bench stands directly in front

@@ -39,7 +39,6 @@ var _markers := Node3D.new()
 var _work_lights := Node3D.new()
 var _barrier: StaticBody3D
 var _map := StationMap.new()
-var _ran := 0.0
 var _loop := 1
 var _step := 0
 var _inside := false
@@ -79,7 +78,6 @@ func restart() -> void:
 	_step = 0
 	_elapsed = 0.0
 	_walked = 0.0
-	_ran = 0.0
 	_survey_time = -1.0
 	_finished = false
 	_slow_frames = 0
@@ -146,13 +144,12 @@ func _put(feet: Vector3, heading: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Outside is water; the station is dry until flooding exists.
+	diver.underwater = not _inside
 	var at := diver.global_position
 	if _inside and not _finished:
 		_elapsed += delta
-		var moved := Vector2(at.x - _last_at.x, at.z - _last_at.z).length()
-		_walked += moved
-		if diver.running:
-			_ran += moved
+		_walked += Vector2(at.x - _last_at.x, at.z - _last_at.z).length()
 	_last_at = at
 	var room := room_at(at) if _inside else ""
 	if room != _room:
@@ -172,8 +169,8 @@ func _arrive(room: String) -> void:
 		print("STATION survey room reached in %s after %.0f m" % [_clock(_elapsed), _walked])
 	elif room == "airlock" and _survey_time >= 0.0 and not _finished:
 		_finished = true
-		print("STATION back at the airlock in %s after %.0f m, %.0f m of it running; %d frames over 25 ms, worst %.1f ms"
-			% [_clock(_elapsed), _walked, _ran, _slow_frames, _worst_frame * 1000.0])
+		print("STATION back at the airlock in %s after %.0f m; %d frames over 25 ms, worst %.1f ms"
+			% [_clock(_elapsed), _walked, _slow_frames, _worst_frame * 1000.0])
 
 
 func _process(delta: float) -> void:
@@ -193,7 +190,7 @@ func _process(delta: float) -> void:
 		var next: String = route[mini(_step + 1, route.size() - 1)]
 		lines.append("Route %d, %s. Next: %s" % [_loop, LOOP_NAMES[_loop], WorldBase.ROOMS[next][0]])
 	lines.append("Slow frames %d, worst %.1f ms" % [_slow_frames, _worst_frame * 1000.0])
-	lines.append("Shift run  T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
+	lines.append("T helmet lamp  N plan  F hatch  Esc free mouse\n1/2 route  0 free walk  R restart  J jump to next room  B block direct corridor\nM future places  L work lights  I hide text")
 	_hud.text = "\n".join(lines)
 	_prompt.visible = _near(hatch_outside()) or _near(hatch_inside())
 

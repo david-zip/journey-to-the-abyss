@@ -1,14 +1,12 @@
 class_name StationDiver
 extends DiverHarness
-## The diver harness with running and a lamp that can be switched off, for the station
-## walk. Shift is read directly so no shared input mapping changes.
+## The diver harness for the station walk: a lamp that can be switched off, and a slower
+## walk through water than on a dry deck. There is no running.
 
-## First guess for a trial, to be judged by playing.
-const RUN_SPEED := 3.2
+## Dry ground uses the harness SPEED. First guess for water, to be judged by playing.
+const WATER_SPEED := 0.9
 
-## Set by checks to run without input.
-var run_forced := false
-var running := false
+var underwater := false
 
 var _lamps: Array[Light3D] = []
 
@@ -36,20 +34,18 @@ func _input(event: InputEvent) -> void:
 		toggle_lamp()
 
 
-## The harness walk with a choice of speed. Replaces the parent's step.
+## The harness walk at the speed for what surrounds the diver. Replaces the parent's step.
 func _physics_process(delta: float) -> void:
 	var turn := _motion * deg_to_rad(mouse_degrees_per_pixel)
 	_motion = Vector2.ZERO
 	_look.x = wrapf(_look.x - turn.x, -PI, PI)
 	_look.y = clampf(_look.y - turn.y, deg_to_rad(-85), deg_to_rad(85))
 	_apply_look()
-	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	var wish := drive
-	if wish == Vector3.ZERO and captured:
+	if wish == Vector3.ZERO and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var keys := Input.get_vector(&"walk_left", &"walk_right", &"walk_forward", &"walk_back")
 		wish = Vector3(keys.x, 0, keys.y).rotated(Vector3.UP, _look.x)
-	running = run_forced or captured and Input.is_physical_key_pressed(KEY_SHIFT)
 	wish.y = 0.0
-	wish = wish.limit_length(1.0) * (RUN_SPEED if running else SPEED)
+	wish = wish.limit_length(1.0) * (WATER_SPEED if underwater else SPEED)
 	velocity = Vector3(wish.x, 0.0 if is_on_floor() else -SINK, wish.z)
 	move_and_slide()
