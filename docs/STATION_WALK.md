@@ -4,9 +4,10 @@
 Godot 4.7.2 · Windows
 
 A standalone walk through the built 22-room base at human scale. The layout is
-`WorldBase`'s and the shared script is unchanged. `StationBase` extends it with trial
-windows and a power-off look. That, the seabed slab, placeholder hatch, markers, barrier
-and work lights are test fixtures in `scenes/station/`.
+`WorldBase`'s and the shared scripts are unchanged. `StationBase` extends it with trial
+windows, a glass observatory and a power-off look, and `StationGrounds` dresses the seabed
+round it. Those, the seabed slab, placeholder hatch, markers, barrier and work lights are
+test fixtures in `scenes/station/`.
 
 ## Baseline and interface
 
@@ -20,10 +21,10 @@ planning baseline `d6fc32f`. This branch starts from `604a43f`; `world_base.gd`,
 session.
 
 The walker is `DiverHarness` from `scenes/expedition/diver.gd`, reused as it is: 2.1 m
-tall, 0.84 m wide, eyes at 1.8 m, 1.4 m/s, helmet lamp.
-`StationDiver` extends it with a lamp switch and a slower 1.1 m/s where submerged (only
-outside the station so far). There is no running. It repeats the parent's movement step; a speed variable
-in `diver.gd` would remove the copy.
+tall, 0.84 m wide, eyes at 1.8 m, helmet lamp. `StationDiver` extends it with a lamp
+switch and its own pace: 2.4 m/s dry and 1.9 m/s where submerged (only outside the station
+so far). There is no running. It repeats the parent's movement step; a speed variable in
+`diver.gd` would remove the copy.
 
 ## Launch
 
@@ -58,7 +59,7 @@ You start on the seabed south of the docking collar, facing it.
 The clock starts at the hatch. The console prints each room as you enter it with the time
 and distance, the survey room time, the return time and any frame over 25 ms (a missed refresh at 60 Hz).
 
-## Route to play (about 7 minutes)
+## Route to play (about 4 minutes)
 
 Press **1**. The text at the top left names the next room. Play it once with the text on,
 then try it from memory with **I**.
@@ -87,8 +88,8 @@ garden dome and breached wing; from the dining hall, the common room and crew qu
    where you are?
 4. **Lived in.** Where, if anywhere, do you believe someone slept, ate or worked? What
    did you expect to see and miss?
-5. **Pace.** Outside is 1.1 m/s, inside 1.4 m/s. Does the water feel heavy, and is the
-   dry pace tolerable over these distances?
+5. **Pace.** Outside is 1.9 m/s, inside 2.4 m/s. Is the dry pace right now, and does the
+   water still feel heavier?
 6. **Plan.** Judge wayfinding before opening it (**N**), then say whether the base needs a
    map. The darkness checks are below.
 
@@ -103,40 +104,39 @@ Press **P** to cut the station power, then **T** for the helmet lamp. Walk route
 
 ## Windows and power-off preview
 
-Built in the test only, as trial placements: 23 glazed openings with 1.0 m sills and
-lintels at 2.7 m.
+Trial placements, built in the test only: 96 glazed openings with 1.0 m sills and lintels
+at 2.7 m.
 
-| Where | Windows |
-| --- | --- |
-| Dining hall, common room | Three wide ones each |
-| Hub | Two, either side of the way to the airlock |
-| Airlock | Two, either side of the hatch |
-| Records and radio | One |
-| Crew quarters A and B, director's room | One small port each |
-| Corridors: airlock to hub, hub to garden, medical bay to breach | Three ports each, one side |
+- Two to four windows round every room except the observatory.
+- Ports about every 10 m down the corridors, on alternate sides, wherever open seabed lies
+  beyond.
+- Three in the director's office, side by side, facing west over the excavation.
 
-Outside each is a clump of placeholder growth (blue, amber or violet) and a shadow-casting
-beam, so the frame shapes the patch of light on the floor. The beam stands in for light
-seeping in; the growth alone would not light the room this way.
+Each has growth outside and a shadow-casting beam, so the frame shapes the patch of light
+on the floor. The beam stands in for light seeping in; the growth alone would not light a
+room this way.
 
 Power off hides the station lamps, lit panes and screens. Light then comes from the
-windows, the garden, wet lab tanks and specimen jars, and the green growth in the vault and
-breach. The indoor plant light is added by the test.
+windows, the observatory's surrounding growth, the garden, wet lab tanks and specimen jars,
+and the green growth in the vault and breach. The owner liked this level of darkness.
 
-Seen in stills with power and helmet lamp off, at x1.00:
+Adding any of this to the shared base is a change to `world_base.gd`, to agree with Codex.
+The cavern round the real base will change what each window shows.
 
-- **Readable:** dining hall, common room, airlock, wet lab and garden. Window light gives a
-  direction to walk toward.
-- **Nearly black:** the hub, with only two faint patches. It is already the hardest
-  junction.
-- **Black:** the kitchen and most corridor length. Rooms with no window or plant (kitchen,
-  cold store, stores, dive locker, workshop, generator hall, washroom, medical bay,
-  isolation ward) have nothing to see by. That includes the whole service side.
-- The quarters port sits partly behind a bunk.
+## Observatory, grounds and excavation
 
-Getting around by plant and window light alone therefore needs more of one or the other
-along the route. Adding them to the shared base is a change to `world_base.gd`, to agree
-with Codex. The cavern round the real base will also change what each window shows.
+Added on 5 December 2026 at the owner's request. Room choices are proposals.
+
+| Piece | What is there |
+| --- | --- |
+| Observatory | The **common room**: glass from a low kerb to the crown of its dome, seats facing out, tall growth round it |
+| Flora | Nine of the cavern's kinds (`WorldGrowth`): polyps, anemones, fungus, pods, crystals, veins, branching kelp, lantern stalks, coils, and giant mushrooms. No hybrids. |
+| Left-behind gear | 22 pieces (`WorldRuins`): winch camp, sled, crates, baskets, lift bags, sample racks, canisters, toppled frames, a drone, stakes, dead floodlights |
+| Excavation | West of the **director's room**, standing in as the main office: black arches with pulsing writing, carved stones, a fallen column, survey grid, spoil heaps, scaffold, lifting gear and one failing floodlight |
+
+The office furniture is moved off its west wall, with a desk under the windows. Plants
+outside have no collision apart from the giant mushrooms, so the walker passes through
+them. The excavation sits on flat ground with no pit.
 
 ## Automated results
 
@@ -144,27 +144,27 @@ with Codex. The cavern round the real base will also change what each window sho
 & $godot --headless --path $walk --fixed-fps 60 --script res://scenes/station/station_check.gd
 ```
 
-**71 passed, 0 failed**, exit 0, including both walking speeds (1.1 m/s outside, 1.4 m/s inside), the
-lamp switch, the plan, every window glazed and solid, and the power and light keys.
-`world_check` still passes 77. One earlier run printed an engine warning, `Jolt Physics job
-system exceeded the maximum number of jobs`, while the harness was sampling and walking
-at unpaced headless speed. It did not appear in the rendered walk.
+**75 passed, 0 failed**, exit 0, including both walking speeds, the lamp switch, the plan,
+every window glazed and solid, the observatory glass all round and overhead, an open line
+from the office to the excavation, all flora and gear placed, and the power and light keys.
+Headless runs sometimes print an engine warning, `Jolt Physics job system exceeded the
+maximum number of jobs`. It has not appeared in a rendered run.
 
 The check drives the real walker with real collision along paths planned on a 0.4 m grid
 that keeps 0.6 m from obstacles.
 
-### Walking times from the airlock to the survey room, 1.4 m/s
+### Walking times from the airlock to the survey room, 2.4 m/s
 
 These are shortest paths with no pauses, so a person will take longer.
 
 | Route | Distance | Time |
 | --- | ---: | ---: |
-| Straight (airlock, hub, wet lab) | 154 m | 1:50 |
-| Service side (locker, workshop, hub, wet lab) | 178 m | 2:08 |
-| Crew side (stores, kitchen, dining, hub, wet lab) | 233 m | 2:46 |
-| Service side with the generator visit | 246 m | 2:56 |
-| Avoiding the hub (living wing, garden, breach, medical, isolation) | 383 m | 4:33 |
-| Either full loop (out and back) | 470 m | 5:36 |
+| Straight (airlock, hub, wet lab) | 154 m | 1:04 |
+| Service side (locker, workshop, hub, wet lab) | 178 m | 1:14 |
+| Crew side (stores, kitchen, dining, hub, wet lab) | 233 m | 1:37 |
+| Service side with the generator visit | 246 m | 1:43 |
+| Avoiding the hub (living wing, garden, breach, medical, isolation) | 383 m | 2:40 |
+| Either full loop (out and back) | 470 m | 3:16 |
 
 ### Collision and navigation
 
@@ -179,28 +179,28 @@ These are shortest paths with no pauses, so a person will take longer.
 ### Frame time
 
 ```powershell
-& $godot --path $walk --resolution 2560x1440 --disable-vsync --script res://scenes/station/station_perf.gd
+& $godot --path $walk --resolution 2560x1440 --disable-vsync --script res://scenes/station/station_perf.gd -- --spots
 ```
 
-Forward+ / D3D12 12_0, RTX 3060 Ti, window 2560×1421. Measured on 5 December 2026 with the
-windows in and station power on, which is the most lights at once. The real walker walked
-all of loop 1, turning to face the way ahead: 171,272 frames over 336 s.
+Forward+ / D3D12 12_0, RTX 3060 Ti, 2560×1440, station power on. Four seconds standing at
+each new viewpoint:
 
-| Mean | 99th percentile | Worst | Frames over 16.7 ms |
-| ---: | ---: | ---: | ---: |
-| 1.96 ms (510 fps) | 2.68 ms | 5.39 ms | 0 |
+| View | Mean | 99th percentile | Worst |
+| --- | ---: | ---: | ---: |
+| Office | 2.48 ms | 3.22 ms | 32.68 ms |
+| Excavation | 1.01 ms | 1.33 ms | 1.57 ms |
+| Observatory | 1.68 ms | 2.50 ms | 4.52 ms |
+| Observatory, looking up | 1.31 ms | 1.61 ms | 2.05 ms |
+| Outside, south | 1.18 ms | 1.78 ms | 4.27 ms |
+| Outside, west of the approach | 1.10 ms | 1.57 ms | 2.00 ms |
 
-Before the windows the same walk was 1.85 ms mean and 4.65 ms worst. The plan was closed
-in both. Add `-- --dark` to walk with power and lamp off (not measured).
+The office had one 33 ms frame; it was the first view sampled and the cause is not
+confirmed. **A walked loop has not been measured with the present windows and grounds.**
+Run the command without `-- --spots` for that (about six minutes). The last full walk, with
+23 windows and no grounds, averaged 1.96 ms with a worst of 5.39 ms.
 
-Timing starts after the scene has loaded and settled, so load hitches are not covered.
-The fixture has no cave, terrain streaming or creature. Add `-- --captures` to the command
-to save eye-level stills to `.godot/station/`.
-
-With vsync on (the normal launch, 60 Hz display), two 30-second runs standing at the start
-logged 3 and 11 frames over 17.5 ms, the worst 33.3 ms, which is one missed refresh. The
-vsync-off walk had none over 4.7 ms. The cause is not identified. Watch the slow-frame
-count while playing.
+With vsync on (60 Hz display), two earlier 30-second runs standing at the start logged 3
+and 11 frames over 17.5 ms, the worst 33.3 ms. Watch the slow-frame count while playing.
 
 ## Playtest findings
 
@@ -219,9 +219,9 @@ How the place feels is for a person to judge. None of these was changed.
   then share hub, wet lab and survey room. The only way round the hub is 383 m through
   the north rooms. The earlier design's loop (blocked direct corridor, two real
   alternatives) does not map onto this layout by shutting one corridor.
-- **The service route is the better one every time.** It is 55 m and 38 seconds shorter
+- **The service route is the better one every time.** It is 55 m and 23 seconds shorter
   than the crew route, so a player who knows the base has no reason to pass the log.
-- **The generator hall is a dead end** off the workshop. Visiting it costs 68 m, 48
+- **The generator hall is a dead end** off the workshop. Visiting it costs 68 m, 28
   seconds.
 
 ### Size
@@ -246,7 +246,7 @@ Diameters, for a 2.1 m figure:
 ### Corridors and junctions
 
 - 28 corridors, 524 m in total, all the same width, colour, lamp and window spacing.
-- The longest are airlock to hub (39 m, 28 s), medical bay to breached wing (35 m) and
+- The longest are airlock to hub (39 m, 16 s), medical bay to breached wing (35 m) and
   hub to garden (35 m). Airlock to hub is the first thing a player might walk.
 - **The hub is the hardest junction.** Six identical orange doorways (bearings 031, 088,
   134, 180, 265, 327), a round room, a central table and no signs. From the middle,
@@ -261,7 +261,6 @@ Diameters, for a 2.1 m figure:
 - Dining plates, bunks, lockers, shelves and consoles say what each room is for.
 - Nothing says anyone left: no chairs pushed back, personal things, notes or mess. Only
   the breached wing and the overgrown garden show that something happened.
-- Coffee tables in the common room have no legs and appear to float.
 
 ## Where later pieces could sit
 

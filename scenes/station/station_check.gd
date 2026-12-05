@@ -204,23 +204,31 @@ func _check_aids() -> void:
 ## Every planned window is cut, glazed and solid, and power off leaves growth glowing.
 func _check_windows(space: PhysicsDirectSpaceState3D) -> void:
 	var base := _walk.base
-	var missing := 0
 	var open: Array[String] = []
 	for opening: Dictionary in base.openings:
-		if not opening.built:
-			missing += 1
-			continue
 		var out: Vector3 = opening.out
 		var at: Vector3 = opening.at
-		var from := at - out * 1.5 + Vector3.UP * 1.8
+		var from := at - out * 1.0 + Vector3.UP * 1.8
 		var query := PhysicsRayQueryParameters3D.create(from, from + out * 3.0, 1)
 		query.hit_back_faces = true
 		var hit := space.intersect_ray(query)
 		if hit.is_empty() or hit.collider.name != "WindowGlass":
 			open.append("%s -> %s" % [at, "nothing" if hit.is_empty() else String(hit.collider.name)])
-	print("WINDOWS %d planned, %d not cut" % [base.openings.size(), missing])
-	_check(missing == 0, "every window found a wall to open")
+	var without: Array[String] = []
+	var counts := PackedStringArray()
+	for key: String in WorldBase.ROOMS:
+		if key == StationBase.OBSERVATORY:
+			continue
+		var middle := base.centre_of(key)
+		var here := base.openings.filter(func(opening: Dictionary) -> bool:
+			return absf(Vector2(opening.at.x - middle.x, opening.at.z - middle.z).length() - base.radius_of(key)) < 1.0).size()
+		counts.append("%s %d" % [key, here])
+		if here == 0:
+			without.append(key)
+	print("WINDOWS %d cut: %s" % [base.openings.size(), ", ".join(counts)])
+	_check(without.is_empty(), "every room has a window; not %s" % ", ".join(without))
 	_check(open.is_empty(), "every window shows glass at eye height: %s" % ", ".join(open))
+	_check_grounds(space)
 	var lamps := base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
 	_press(KEY_P)
 	var left := base._station_lights.filter(func(light: OmniLight3D) -> bool: return light.visible).size()
@@ -237,6 +245,38 @@ func _check_windows(space: PhysicsDirectSpaceState3D) -> void:
 	_check(beam.light_energy > usual, "] brightens the growth and window light")
 	_press(KEY_BRACKETLEFT)
 	_check(is_equal_approx(beam.light_energy, usual), "[ dims it back")
+
+
+## The observatory is glass all round and overhead, the office looks out on the
+## excavation, and the grounds hold flora and gear.
+func _check_grounds(space: PhysicsDirectSpaceState3D) -> void:
+	var base := _walk.base
+	var centre := base.centre_of(StationBase.OBSERVATORY)
+	var solid: Array[String] = []
+	var ways: Array[Vector3] = [Vector3.UP]
+	for bearing: float in [55.0, 130.0, 160.0, 190.0, 260.0, 340.0]:
+		ways.append(Vector3(sin(deg_to_rad(bearing)), 0, -cos(deg_to_rad(bearing))))
+	for way in ways:
+		# Upward from beside the crown, where the ribs meet.
+		var from := centre + Vector3.UP * 2.0 + (Vector3(2.0, 0, 1.0) if way == Vector3.UP else way * (base.radius_of(StationBase.OBSERVATORY) - 1.0))
+		var query := PhysicsRayQueryParameters3D.create(from, from + way * 20.0, 1)
+		query.hit_back_faces = true
+		var hit := space.intersect_ray(query)
+		var name := "nothing" if hit.is_empty() else String(hit.collider.name)
+		if name != "WindowGlass" and not name.begins_with("Glass_"):
+			solid.append("%s -> %s" % [way, name])
+	_check(solid.is_empty(), "the observatory is glass all round and overhead: %s" % ", ".join(solid))
+	var office := base.centre_of(StationBase.OFFICE)
+	var eye := office + Vector3(-base.radius_of(StationBase.OFFICE) - 0.6, 1.8, 0)
+	var dig := base._origin + Vector3(StationGrounds.DIG.x - 8.0, 6.0, StationGrounds.DIG.y)
+	var sight := PhysicsRayQueryParameters3D.create(eye, dig, 1)
+	var blocking := space.intersect_ray(sight)
+	var clear := blocking.is_empty() or eye.distance_to(blocking.position) > 20.0
+	_check(clear, "the office windows have a view of the excavation, blocked by %s" % blocking.get("collider"))
+	var grounds := base.grounds
+	print("GROUNDS plants %s; gear %d of %d" % [grounds.planted, grounds.gear_built, StationGrounds.GEAR.size()])
+	_check(grounds.planted.size() == StationGrounds.FLORA.size(), "every kind of flora is planted")
+	_check(grounds.gear_built == StationGrounds.GEAR.size(), "all the gear found open seabed")
 
 
 ## Metres a second over two seconds of walking north from where the diver stands.

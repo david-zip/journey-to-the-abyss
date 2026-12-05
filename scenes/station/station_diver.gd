@@ -3,8 +3,9 @@ extends DiverHarness
 ## The diver harness for the station walk: a lamp that can be switched off, and a slower
 ## walk through water than on a dry deck. There is no running.
 
-## Dry ground uses the harness SPEED. First guess for water, to be judged by playing.
-const WATER_SPEED := 1.1
+## Metres a second. Submerged places stay a bit slower. To be judged by playing.
+const DRY_SPEED := 2.4
+const WATER_SPEED := 1.9
 
 var underwater := false
 
@@ -46,6 +47,6 @@ func _physics_process(delta: float) -> void:
 		var keys := Input.get_vector(&"walk_left", &"walk_right", &"walk_forward", &"walk_back")
 		wish = Vector3(keys.x, 0, keys.y).rotated(Vector3.UP, _look.x)
 	wish.y = 0.0
-	wish = wish.limit_length(1.0) * (WATER_SPEED if underwater else SPEED)
+	wish = wish.limit_length(1.0) * (WATER_SPEED if underwater else DRY_SPEED)
 	velocity = Vector3(wish.x, 0.0 if is_on_floor() else -SINK, wish.z)
 	move_and_slide()

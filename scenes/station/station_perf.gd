@@ -29,6 +29,12 @@ const DARK_STILLS: Array = [
 	["dark_hub", "hub", 190.0, -4.0], ["dark_quarters", "quarters1", 225.0, 3.0], ["dark_garden", "garden", 150.0, -14.0],
 	["dark_wetlab", "wetlab", 45.0, -5.0], ["dark_kitchen", "kitchen", 320.0, -5.0],
 ]
+## Views of the new work: label, east, height, south, compass bearing, degrees up.
+const VIEWS: Array = [
+	["office", -149.0, 1.05, -3.0, 270.0, 0.0], ["dig", -166.0, 0.05, 6.0, 280.0, 6.0],
+	["observatory", -92.0, 1.05, -8.0, 180.0, 8.0], ["observatory_up", -92.0, 1.05, 0.0, 150.0, 40.0],
+	["outside_south", 0.0, 0.05, 108.0, 335.0, 4.0], ["outside_west", -10.0, 0.05, 102.0, 300.0, 2.0],
+]
 
 var _walk: StationWalk
 
@@ -45,6 +51,8 @@ func _run() -> void:
 		await process_frame
 	if "--captures" in OS.get_cmdline_user_args():
 		await _captures()
+	elif "--spots" in OS.get_cmdline_user_args():
+		await _spots()
 	else:
 		await _walk_loop()
 	quit()
@@ -72,6 +80,15 @@ func _captures() -> void:
 			way = -way
 		_walk.diver.place(feet, rad_to_deg(atan2(way.x, -way.z)))
 		await _save(still[0])
+	_walk._hud.visible = false
+	_walk.diver.toggle_lamp()
+	for dark: bool in [false, true]:
+		base.set_powered(not dark)
+		for view: Array in VIEWS:
+			_look_from(view)
+			await _save(("dark_" if dark else "lit_") + String(view[0]))
+	base.set_powered(true)
+	_walk.diver.toggle_lamp()
 	# Power off and helmet lamp off, then the same views lit for comparison.
 	_walk._hud.visible = false
 	_walk.diver.toggle_lamp()
@@ -86,6 +103,33 @@ func _captures() -> void:
 		# Part way along the ported corridor from the airlock.
 		_walk.diver.place(Vector3(0, 1.05, 45), 20.0)
 		await _save("dark_corridor" if dark else "lit_corridor")
+
+
+func _look_from(view: Array) -> void:
+	_walk.diver.place(Vector3(view[1], view[2], view[3]), view[4])
+	_walk.diver._look.y = deg_to_rad(view[5])
+	_walk.diver._apply_look()
+
+
+## A few seconds at each heavy viewpoint, power on: far quicker than the whole walk.
+func _spots() -> void:
+	_walk._hud.visible = false
+	for view: Array in VIEWS:
+		_look_from(view)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		for frame in range(120):
+			await process_frame
+		var times := PackedFloat32Array()
+		var began := Time.get_ticks_usec()
+		var last := began
+		while Time.get_ticks_usec() - began < 4_000_000:
+			await process_frame
+			var now := Time.get_ticks_usec()
+			times.append((now - last) / 1000.0)
+			last = now
+		times.sort()
+		print("SPOT %-16s mean %.2f ms, 99th %.2f ms, worst %.2f ms" % [view[0], 4000.0 / times.size(),
+			times[int(times.size() * 0.99)], times[-1]])
 
 
 func _save(label: String) -> void:

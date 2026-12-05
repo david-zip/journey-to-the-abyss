@@ -219,13 +219,22 @@ lighting anything.
 
 **Decided:** There is no running. Dry ground is walked at normal pace. Any submerged place,
 outside or a flooded room, carries a speed penalty that makes the player a bit slower. Exact
-speeds are open; the station walk tries 1.4 m/s dry and 1.1 m/s submerged.
+speeds are open. The owner found 1.4 m/s too slow; the station walk now tries 2.4 m/s dry and
+1.9 m/s submerged.
+
+**Decided, trial built in the station walk only:**
+
+- One dome is full glass, an observatory. **Proposed:** the common room.
+- The ground outside is not empty: the other kinds of flora and left-behind equipment.
+- The main office looks out on an excavation site with eldritch ruins like the cavern's.
+  **Proposed:** the director's room as the office, with the site to the west.
 
 **Decided, trial placements in the station walk only:** The base has more windows and ways to view the outside (owner,
 5 December 2026). The shared base has none to look through: the lit panes sit on the outer faces
 of solid walls, and the only views out are up through the garden and vault domes.
 
-**Proposed** placements:
+**Proposed** placements (the walk test now puts windows in every room and down the
+corridors, since the first set left much of the base black):
 
 | Where | Window | What it adds |
 | --- | --- | --- |

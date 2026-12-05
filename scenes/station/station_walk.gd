@@ -10,7 +10,7 @@ const SURVEY := "radio"
 ## The seabed is at zero and the station deck one WorldBase.FLOOR above it.
 const OUTSIDE_START := Vector3(0, 0.05, 92)
 const HATCH_REACH := 3.5
-const WALK_SPEED := DiverHarness.SPEED
+const WALK_SPEED := StationDiver.DRY_SPEED
 ## A missed refresh at 60 Hz. Vsync jitter alone passes 16.7 ms.
 const SLOW_FRAME := 0.025
 
